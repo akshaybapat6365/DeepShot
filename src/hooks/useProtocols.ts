@@ -45,11 +45,13 @@ export function useProtocols(uid?: string) {
   const [state, setState] = useState<{
     protocols: Protocol[];
     loadedUid: string | null;
-  }>({ protocols: [], loadedUid: null });
+    error: boolean;
+  }>({ protocols: [], loadedUid: null, error: false });
 
   const protocols =
     uid && state.loadedUid === uid ? state.protocols : [];
   const loading = uid ? state.loadedUid !== uid : false;
+  const error = uid && state.loadedUid === uid ? state.error : false;
 
   useEffect(() => {
     if (!uid) return;
@@ -75,15 +77,21 @@ export function useProtocols(uid?: string) {
             trashedAt: toDate(data.trashedAt),
           } as Protocol;
         });
-        setState({ protocols: next, loadedUid: uid });
+        setState({ protocols: next, loadedUid: uid, error: false });
       },
       () => {
-        setState({ protocols: [], loadedUid: uid });
+        // Keep last-known data for this uid instead of wiping to [] — a
+        // transient read error must not look like deleted protocols.
+        setState((prev) => ({
+          protocols: prev.loadedUid === uid ? prev.protocols : [],
+          loadedUid: uid,
+          error: true,
+        }));
       }
     );
 
     return () => unsubscribe();
   }, [uid]);
 
-  return { protocols, loading };
+  return { protocols, loading, error };
 }

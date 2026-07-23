@@ -75,6 +75,21 @@ VITE_FIREBASE_APP_ID=
 - Create a Firestore database (production mode) and deploy the rules in `firestore.rules`.
 - Update `.firebaserc` with your project ID.
 
+### Auth domain (important)
+`VITE_FIREBASE_AUTH_DOMAIN` must be the domain the app is served from
+(`deepshot.web.app`), NOT the default `<project>.firebaseapp.com`. Firebase
+Hosting serves the `/__/auth/*` handlers on every hosting domain, which keeps
+the sign-in redirect same-origin — mobile Safari/Chrome storage partitioning
+silently drops cross-origin redirect sessions otherwise.
+
+One-time console checklist before deploying an authDomain change:
+1. Firebase console → Authentication → Settings → Authorized domains:
+   confirm `deepshot.web.app` is listed (keep `deepshot.firebaseapp.com` too).
+2. Google Cloud console → APIs & Services → Credentials → the auto-created
+   OAuth 2.0 Web client → add `https://deepshot.web.app` to Authorized
+   JavaScript origins and `https://deepshot.web.app/__/auth/handler` to
+   Authorized redirect URIs.
+
 ## Deploy (Firebase Hosting)
 ```bash
 npm run build

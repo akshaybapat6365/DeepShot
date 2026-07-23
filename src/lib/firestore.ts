@@ -146,25 +146,17 @@ export async function createOrRestartProtocol(
     updatedAt: serverTimestamp(),
   });
 
+  // Deep-merge only defaultProtocol so concurrent settings writes (which
+  // replace the whole settings map) are never clobbered with stale fields.
   const userRef = doc(db, "users", uid);
-  const userSnap = await getDoc(userRef);
-  const timezone = userSnap.exists()
-    ? (userSnap.data()?.settings?.timezone as string | undefined) ?? "UTC"
-    : Intl.DateTimeFormat().resolvedOptions().timeZone ?? "UTC";
-
-  const userPayload: Record<string, unknown> = {
-    settings: {
-      timezone,
-      defaultProtocol: newRef.id,
+  batch.set(
+    userRef,
+    {
+      settings: { defaultProtocol: newRef.id },
+      updatedAt: serverTimestamp(),
     },
-    updatedAt: serverTimestamp(),
-  };
-
-  if (!userSnap.exists()) {
-    userPayload.createdAt = serverTimestamp();
-  }
-
-  batch.set(userRef, userPayload, { merge: true });
+    { merge: true },
+  );
 
   await batch.commit();
   return newRef.id;

@@ -15,6 +15,16 @@
 - Removed the unreachable onboarding trigger (dead code — condition required `!user` inside a signed-in-only effect); correct re-trigger logic lands in Phase 2.
 - Added vitest + testing-library tooling and a GitHub Actions CI workflow (lint, test, build on PRs and main).
 
+## 2026-07-23 — v2 Phase 2: persistence, auth, data reliability
+- **Preferences now persist across sessions**: new `useSettings` hook + `lib/settings.ts` — Firestore `users/{uid}.settings` is the source of truth with a localStorage cache for instant hydration and debounced writes. Focus mode, per-cycle visibility, and opacity survive reloads and sync across devices.
+- Migrated the legacy write-only `settings {timezone, defaultProtocol}` doc and the `deepshot-onboarding-complete` localStorage flag into the versioned settings object.
+- **Fixed mobile session loss**: `VITE_FIREBASE_AUTH_DOMAIN` now points at the serving domain (`deepshot.web.app`) so the sign-in redirect is same-origin (immune to Safari ITP / Chrome storage partitioning). Popup-first everywhere; redirect only when popups genuinely can't work; standalone PWA windows prefer redirect. Requires the one-time console checklist in readme.md.
+- Enabled Firestore persistent local cache (offline reads, instant cold start, durable queued writes, multi-tab safe).
+- Read errors no longer masquerade as deleted data: hooks keep last-known protocols/injections and the app shows a "Sync problem" toast.
+- `createOrRestartProtocol` now merges only `settings.defaultProtocol` instead of rewriting the whole settings map with stale values.
+- Onboarding trigger fixed (was unreachable): shows once for signed-in accounts with no data, dismissal stored in settings.
+- Closing the sign-in popup no longer shows an error toast (deliberate cancel).
+
 ## 2026-01-19
 - Rebuilt the left column to house active-cycle metrics and removed the header stat strip to reclaim calendar height.
 - Added focus-active toggle plus a horizontal cycle chip row; inactive cycles dim but remain visible.

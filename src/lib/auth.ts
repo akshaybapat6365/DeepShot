@@ -14,19 +14,19 @@ export async function login() {
   const provider = new GoogleAuthProvider();
   await ensurePersistence();
 
+  // Installed-PWA windows handle popups poorly; go straight to redirect.
+  // With authDomain on the app's own origin the redirect flow is same-origin
+  // end-to-end, so browser storage partitioning can no longer drop it.
+  if (isStandaloneDisplayMode()) {
+    await signInWithRedirect(auth, provider);
+    return;
+  }
+
   try {
     await signInWithPopup(auth, provider);
-    return;
   } catch (error) {
     const code = getAuthErrorCode(error);
-    if (code && isPopupFallbackCode(code)) {
-      if (shouldUseRedirect()) {
-        await signInWithRedirect(auth, provider);
-        return;
-      }
-      throw error;
-    }
-    if (shouldUseRedirect()) {
+    if (code && shouldFallBackToRedirect(code)) {
       await signInWithRedirect(auth, provider);
       return;
     }
@@ -38,12 +38,9 @@ export async function logout() {
   await signOut(auth);
 }
 
-const shouldUseRedirect = () => {
+const isStandaloneDisplayMode = () => {
   if (typeof window === "undefined") return false;
-  const ua = navigator.userAgent ?? "";
-  const isMobile = /iphone|ipad|ipod|android/i.test(ua);
-  const coarse = window.matchMedia?.("(pointer: coarse)").matches ?? false;
-  return isMobile || coarse;
+  return window.matchMedia?.("(display-mode: standalone)").matches ?? false;
 };
 
 const ensurePersistence = async () => {
@@ -54,11 +51,12 @@ const ensurePersistence = async () => {
   }
 };
 
-const isPopupFallbackCode = (code: string) =>
+// Only fall back to a full-page redirect when the popup genuinely cannot
+// work. A user closing the popup on purpose must not trigger a surprise
+// navigation.
+const shouldFallBackToRedirect = (code: string) =>
   code === "auth/popup-blocked" ||
-  code === "auth/popup-closed-by-user" ||
-  code === "auth/operation-not-supported-in-this-environment" ||
-  code === "auth/cancelled-popup-request";
+  code === "auth/operation-not-supported-in-this-environment";
 
 const getAuthErrorCode = (error: unknown) => {
   if (!error || typeof error !== "object") return null;

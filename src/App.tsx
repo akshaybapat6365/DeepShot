@@ -33,6 +33,8 @@ import { ProtocolDialog } from "@/components/ProtocolDialog";
 import { useAuth } from "@/hooks/useAuth";
 import { type Injection, useInjections } from "@/hooks/useInjections";
 import { type Protocol, useProtocols } from "@/hooks/useProtocols";
+import { useSettings } from "@/hooks/useSettings";
+import { pruneProtocolRefs } from "@/lib/settings";
 import { login, logout } from "@/lib/auth";
 import {
   ensureUserDocument,
@@ -78,7 +80,7 @@ const formatAuthError = (error: unknown) => {
       ? ((error as { code?: string }).code ?? "")
       : "";
   if (code === "auth/unauthorized-domain") {
-    return "Auth blocked for this host. Use https://deepshot.web.app or add this IP to Firebase Auth authorized domains.";
+    return "Sign-in isn't authorized for this domain. Open https://deepshot.web.app (or add this domain in Firebase Auth settings).";
   }
   if (code === "auth/popup-blocked") {
     return "Popup blocked. Retrying with redirect.";
@@ -91,8 +93,22 @@ const formatAuthError = (error: unknown) => {
 
 function App() {
   const { user, loading: authLoading, error: authError } = useAuth();
-  const { protocols, loading: protocolsLoading } = useProtocols(user?.uid);
-  const { injections, loading: injectionsLoading } = useInjections(user?.uid);
+  const {
+    protocols,
+    loading: protocolsLoading,
+    error: protocolsError,
+  } = useProtocols(user?.uid);
+  const {
+    injections,
+    loading: injectionsLoading,
+    error: injectionsError,
+  } = useInjections(user?.uid);
+  const {
+    settings,
+    loaded: settingsLoaded,
+    update: updateSettings,
+    flush: flushSettings,
+  } = useSettings(user?.uid);
 
   const today = startOfDay(new Date());
   const [viewDate, setViewDate] = useState(() => startOfDay(new Date()));
@@ -109,15 +125,19 @@ function App() {
     null,
   );
   const [showTrash, setShowTrash] = useState(false);
-  const [focusActive, setFocusActive] = useState(true);
   const [cycleListOpen, setCycleListOpen] = useState(false);
-  const [hiddenProtocols, setHiddenProtocols] = useState<
-    Record<string, boolean>
-  >({});
-  const [protocolOpacities, setProtocolOpacities] = useState<
-    Record<string, number>
-  >({});
-  const [showOnboarding, setShowOnboarding] = useState(false);
+  const [onboardingDismissed, setOnboardingDismissed] = useState(false);
+
+  // Persisted user preferences (Firestore + localStorage via useSettings).
+  const focusActive = settings.focusActiveCycle;
+  const protocolOpacities = settings.protocolOpacities;
+  const hiddenProtocols = useMemo(
+    () =>
+      Object.fromEntries(
+        settings.hiddenProtocolIds.map((id) => [id, true]),
+      ) as Record<string, boolean>,
+    [settings.hiddenProtocolIds],
+  );
   const [showLearnMore, setShowLearnMore] = useState(false);
   const [monthDirection, setMonthDirection] = useState(1);
   const calendarRef = useRef<HTMLDivElement>(null);
@@ -134,6 +154,43 @@ function App() {
     if (!authError) return;
     toast.error(formatAuthError(authError));
   }, [authError]);
+
+  // First-run onboarding: only once settings and data have both loaded, and
+  // only for accounts with no data and no completed-onboarding flag.
+  const showOnboarding =
+    !!user &&
+    settingsLoaded &&
+    !protocolsLoading &&
+    !injectionsLoading &&
+    !settings.onboardingComplete &&
+    !onboardingDismissed &&
+    protocols.length === 0 &&
+    injections.length === 0;
+
+  // Garbage-collect preference entries pointing at protocols that no longer
+  // exist. Trashed protocols are still in `protocols`, so trash → restore
+  // keeps visibility/opacity prefs.
+  useEffect(() => {
+    if (!user || !settingsLoaded || protocolsLoading || protocolsError) return;
+    const ids = new Set(protocols.map((protocol) => protocol.id));
+    updateSettings((prev) => pruneProtocolRefs(prev, ids));
+  }, [
+    user,
+    settingsLoaded,
+    protocolsLoading,
+    protocolsError,
+    protocols,
+    updateSettings,
+  ]);
+
+  // Surface sync problems instead of silently showing stale/empty data.
+  const hasSyncError = protocolsError || injectionsError;
+  useEffect(() => {
+    if (!hasSyncError) return;
+    toast.error("Sync problem — showing last known data.", {
+      id: "sync-error",
+    });
+  }, [hasSyncError]);
 
   const protocolsClean = useMemo(
     () => protocols.filter((protocol) => !protocol.isTrashed),
@@ -166,7 +223,15 @@ function App() {
   };
 
   const handleOpacityChange = (protocolId: string, opacity: number) => {
-    setProtocolOpacities((prev) => ({ ...prev, [protocolId]: opacity }));
+    updateSettings((prev) => {
+      const next = { ...prev.protocolOpacities };
+      if (opacity >= 1) {
+        delete next[protocolId];
+      } else {
+        next[protocolId] = opacity;
+      }
+      return { ...prev, protocolOpacities: next };
+    });
   };
 
   const orderedProtocols = useMemo(() => {
@@ -196,15 +261,12 @@ function App() {
   const focusActiveEnabled = focusActive && !!activeProtocol;
 
   const toggleProtocolVisibility = (protocolId: string) => {
-    setHiddenProtocols((prev) => {
-      const next = { ...prev };
-      if (next[protocolId]) {
-        delete next[protocolId];
-      } else {
-        next[protocolId] = true;
-      }
-      return next;
-    });
+    updateSettings((prev) => ({
+      ...prev,
+      hiddenProtocolIds: prev.hiddenProtocolIds.includes(protocolId)
+        ? prev.hiddenProtocolIds.filter((id) => id !== protocolId)
+        : [...prev.hiddenProtocolIds, protocolId],
+    }));
   };
 
   const monthRange = useMemo(() => {
@@ -382,12 +444,24 @@ function App() {
     try {
       await login();
     } catch (error) {
+      const code =
+        error && typeof error === "object" && "code" in error
+          ? String((error as { code?: string }).code)
+          : "";
+      // Closing the popup is a deliberate cancel, not a failure.
+      if (
+        code === "auth/popup-closed-by-user" ||
+        code === "auth/cancelled-popup-request"
+      ) {
+        return;
+      }
       toast.error(formatAuthError(error));
     }
   };
 
   const handleLogout = async () => {
     try {
+      flushSettings();
       await logout();
     } catch {
       toast.error("Sign out failed. Please try again.");
@@ -538,8 +612,8 @@ function App() {
   };
 
   const handleOnboardingComplete = () => {
-    setShowOnboarding(false);
-    localStorage.setItem("deepshot-onboarding-complete", "true");
+    setOnboardingDismissed(true);
+    updateSettings((prev) => ({ ...prev, onboardingComplete: true }));
   };
 
   if (authLoading || protocolsLoading || injectionsLoading) {
@@ -1023,7 +1097,12 @@ function App() {
                         variant="outline"
                         size="sm"
                         className={`border-white/15 text-white/70 hover:text-white ${focusActiveEnabled ? "bg-white/10 text-white" : ""}`}
-                        onClick={() => setFocusActive((prev) => !prev)}
+                        onClick={() =>
+                          updateSettings((prev) => ({
+                            ...prev,
+                            focusActiveCycle: !prev.focusActiveCycle,
+                          }))
+                        }
                         disabled={!activeProtocol}
                       >
                         {focusActiveEnabled ? (
