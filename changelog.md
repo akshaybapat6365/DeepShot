@@ -49,6 +49,11 @@
 - **MobileNav rebuilt**: Today / Cycles / Log (primary FAB) / Settings — every tab works, hidden when signed out, safe-area aware. Sign-out, settings, and JPEG export are finally reachable on phones via the new Settings overlay (desktop gets a header gear icon too).
 - JPEG export renders at 2x on phones (3x desktop) to avoid memory spikes; export button hidden on phone month header (lives in Settings).
 
+## 2026-07-23 — v2 Phase 6: settings screen, export, trash manager
+- Settings now includes Preferences: active-cycle picker, timezone (with one-tap "use device timezone"), calendar density, and a motion toggle that actually drives framer-motion (`reducedMotion="always"`).
+- Data export: full JSON backup + RFC-4180 CSVs (injections with protocol names, cycles with computed mg/injection) via new tested `lib/export.ts`; calendar JPEG export also lives here.
+- Trash manager: restore or permanently delete trashed cycles/injections with two-tap confirm; deleting a cycle also batch-deletes its logs (chunked ≤500). Closes the long-open "profile settings UI" and "export history" tasks.
+
 ## 2026-01-19
 - Rebuilt the left column to house active-cycle metrics and removed the header stat strip to reclaim calendar height.
 - Added focus-active toggle plus a horizontal cycle chip row; inactive cycles dim but remain visible.

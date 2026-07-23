@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useMemo } from "react";
+import { MotionConfig } from "framer-motion";
 import { toJpeg } from "html-to-image";
 import { toast } from "sonner";
 
@@ -26,6 +27,8 @@ import { type Protocol, useProtocols } from "@/hooks/useProtocols";
 import { useSettings } from "@/hooks/useSettings";
 import { formatAuthError, getAuthErrorCode, login, logout } from "@/lib/auth";
 import {
+  deleteInjectionForever,
+  deleteProtocolForever,
   ensureUserDocument,
   restoreInjection,
   restoreProtocol,
@@ -417,6 +420,29 @@ function App() {
     }
   };
 
+  const handleDeleteProtocolForever = async (protocol: Protocol) => {
+    if (!user) return;
+    try {
+      await deleteProtocolForever({ uid: user.uid, protocolId: protocol.id });
+      toast.success("Cycle permanently deleted.");
+    } catch {
+      toast.error("Could not delete cycle.");
+    }
+  };
+
+  const handleDeleteInjectionForever = async (injection: Injection) => {
+    if (!user) return;
+    try {
+      await deleteInjectionForever({
+        uid: user.uid,
+        injectionId: injection.id,
+      });
+      toast.success("Injection permanently deleted.");
+    } catch {
+      toast.error("Could not delete injection.");
+    }
+  };
+
   const handleOnboardingComplete = () => {
     setOnboardingDismissed(true);
     updateSettings((prev) => ({ ...prev, onboardingComplete: true }));
@@ -432,6 +458,10 @@ function App() {
   }
 
   return (
+    // Overrides the app-level MotionConfig when the user forces reduced motion.
+    <MotionConfig
+      reducedMotion={settings.motion === "reduced" ? "always" : "user"}
+    >
     <AppShell>
         {showOnboarding && (
           <Suspense fallback={null}>
@@ -597,6 +627,19 @@ function App() {
           <Suspense fallback={null}>
             <SettingsScreen
               user={user}
+              settings={settings}
+              onUpdateSettings={updateSettings}
+              protocols={protocols}
+              injections={injections}
+              activeProtocol={activeProtocol}
+              cleanProtocols={orderedProtocols}
+              trashedProtocols={trashedProtocols}
+              trashedInjections={trashedInjections}
+              onSetActiveCycle={handleSetActiveCycle}
+              onRestoreProtocol={handleRestoreProtocol}
+              onRestoreInjection={handleRestoreInjection}
+              onDeleteProtocolForever={handleDeleteProtocolForever}
+              onDeleteInjectionForever={handleDeleteInjectionForever}
               onBack={() => setShowSettings(false)}
               onExportCalendar={handleExportCalendar}
               onSignOut={() => {
@@ -646,6 +689,7 @@ function App() {
           defaultStartDate={selectedDate}
         />
     </AppShell>
+    </MotionConfig>
   );
 }
 
