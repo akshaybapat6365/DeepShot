@@ -70,7 +70,7 @@ export function GradientText({ children, className }: TypographyProps) {
   return (
     <span
       className={cn(
-        "bg-gradient-to-r from-[#FF9500] via-[#FF6D00] to-[#FF4500] bg-clip-text text-transparent",
+        "bg-gradient-to-r from-[#FDBA74] via-[#F97316] to-[#EA580C] bg-clip-text text-transparent",
         className,
       )}
     >

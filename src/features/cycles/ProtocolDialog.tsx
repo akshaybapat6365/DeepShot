@@ -273,7 +273,7 @@ export function ProtocolDialog({
                 placeholder="e.g. Cutting Phase"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="bg-white/5 border-white/10 text-white placeholder:text-white/30 focus-visible:ring-[#FF9500]/50 rounded-xl h-11"
+                className="bg-white/5 border-white/10 text-white placeholder:text-white/30 focus-visible:ring-primary/50 rounded-xl h-11"
                 required
               />
             </div>
@@ -340,14 +340,14 @@ export function ProtocolDialog({
                     }}
                     className={`flex flex-col items-center justify-center py-3 px-2 rounded-xl border transition-all duration-200 ${
                       presetKey === preset.key
-                        ? "bg-[#FF9500]/20 border-[#FF9500]/50"
+                        ? "bg-primary/20 border-primary/50"
                         : "bg-white/5 border-white/10 hover:bg-white/10 hover:border-white/20"
                     }`}
                   >
                     <span
                       className={`text-sm font-semibold ${
                         presetKey === preset.key
-                          ? "text-[#FFB84D]"
+                          ? "text-[#FDBA74]"
                           : "text-white/80"
                       }`}
                     >
@@ -371,7 +371,7 @@ export function ProtocolDialog({
                   type="date"
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
-                  className="bg-white/5 border-white/10 text-white/80 focus-visible:ring-[#FF9500]/50 rounded-xl h-11"
+                  className="bg-white/5 border-white/10 text-white/80 focus-visible:ring-primary/50 rounded-xl h-11"
                   required
                 />
               </div>
@@ -383,7 +383,7 @@ export function ProtocolDialog({
                   type="date"
                   value={endDate}
                   onChange={(e) => setEndDate(e.target.value)}
-                  className="bg-white/5 border-white/10 text-white/80 focus-visible:ring-[#FF9500]/50 rounded-xl h-11"
+                  className="bg-white/5 border-white/10 text-white/80 focus-visible:ring-primary/50 rounded-xl h-11"
                 />
               </div>
               <div className="space-y-2">
@@ -397,7 +397,7 @@ export function ProtocolDialog({
                   placeholder="3.5"
                   value={intervalDays}
                   onChange={(e) => handleIntervalChange(e.target.value)}
-                  className="bg-white/5 border-white/10 text-white placeholder:text-white/30 focus-visible:ring-[#FF9500]/50 rounded-xl h-11"
+                  className="bg-white/5 border-white/10 text-white placeholder:text-white/30 focus-visible:ring-primary/50 rounded-xl h-11"
                   required
                 />
               </div>
@@ -417,7 +417,7 @@ export function ProtocolDialog({
                     placeholder="0.35"
                     value={doseMl}
                     onChange={(e) => setDoseMl(e.target.value)}
-                    className="bg-white/5 border-white/10 text-white placeholder:text-white/30 focus-visible:ring-[#FF9500]/50 rounded-xl h-11 pr-10"
+                    className="bg-white/5 border-white/10 text-white placeholder:text-white/30 focus-visible:ring-primary/50 rounded-xl h-11 pr-10"
                     required
                   />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-white/30">
@@ -437,7 +437,7 @@ export function ProtocolDialog({
                     placeholder="200"
                     value={concentration}
                     onChange={(e) => setConcentration(e.target.value)}
-                    className="bg-white/5 border-white/10 text-white placeholder:text-white/30 focus-visible:ring-[#FF9500]/50 rounded-xl h-11 pr-14"
+                    className="bg-white/5 border-white/10 text-white placeholder:text-white/30 focus-visible:ring-primary/50 rounded-xl h-11 pr-14"
                     required
                   />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-white/30">
@@ -452,7 +452,7 @@ export function ProtocolDialog({
               <span className="text-xs text-white/40 uppercase tracking-widest">
                 Calculated Dose
               </span>
-              <span className="text-lg font-light text-[#FFB84D]">
+              <span className="text-lg font-light text-[#FDBA74]">
                 {doseMgPreview !== null
                   ? `${doseMgPreview.toFixed(1)} mg`
                   : "--"}
@@ -468,7 +468,7 @@ export function ProtocolDialog({
                 placeholder="Ester type, carrier oil, etc."
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                className="bg-white/5 border-white/10 text-white placeholder:text-white/30 focus-visible:ring-[#FF9500]/50 rounded-xl resize-none min-h-[80px]"
+                className="bg-white/5 border-white/10 text-white placeholder:text-white/30 focus-visible:ring-primary/50 rounded-xl resize-none min-h-[80px]"
               />
             </div>
 
@@ -485,7 +485,7 @@ export function ProtocolDialog({
               <Button
                 type="submit"
                 disabled={!canSubmit || isSaving}
-                className="bg-[#FF9500] text-black hover:bg-[#FF6D00] font-semibold border-none rounded-xl shadow-[0_4px_20px_rgba(255,149,0,0.4)] disabled:opacity-50"
+                className="bg-primary text-primary-foreground hover:bg-primary/90 font-semibold border-none rounded-xl shadow-[var(--glow-primary)] disabled:opacity-50"
               >
                 {isSaving
                   ? "Saving..."
@@ -501,8 +501,8 @@ export function ProtocolDialog({
             <div className="space-y-6">
               {/* Calculator Header */}
               <div className="flex items-center gap-3">
-                <div className="size-10 rounded-xl bg-[#FF9500]/20 flex items-center justify-center">
-                  <Calculator className="size-5 text-[#FF9500]" />
+                <div className="size-10 rounded-xl bg-primary/20 flex items-center justify-center">
+                  <Calculator className="size-5 text-primary" />
                 </div>
                 <div>
                   <h3 className="text-lg font-semibold text-white">
@@ -526,7 +526,7 @@ export function ProtocolDialog({
                     }}
                     className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
                       intervalNumber === preset.value
-                        ? "bg-[#FF9500]/20 text-[#FFB84D] border border-[#FF9500]/40"
+                        ? "bg-primary/20 text-[#FDBA74] border border-primary/40"
                         : "bg-white/5 text-white/60 border border-white/10 hover:bg-white/10"
                     }`}
                   >
@@ -540,7 +540,7 @@ export function ProtocolDialog({
                 <motion.div
                   initial={{ opacity: 0, y: -10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="flex items-center gap-2 text-sm text-[#FFB84D] bg-[#FF9500]/10 rounded-lg px-3 py-2 border border-[#FF9500]/20"
+                  className="flex items-center gap-2 text-sm text-[#FDBA74] bg-primary/10 rounded-lg px-3 py-2 border border-primary/20"
                 >
                   <Clock className="size-4" />
                   <span>
@@ -586,7 +586,7 @@ export function ProtocolDialog({
                           className="flex items-center justify-between p-3 rounded-xl bg-white/[0.03] border border-white/5 hover:bg-white/[0.05] transition-colors"
                         >
                           <div className="flex items-center gap-3">
-                            <div className="size-8 rounded-lg bg-[#FF9500]/20 flex items-center justify-center text-[#FF9500] font-semibold text-sm">
+                            <div className="size-8 rounded-lg bg-primary/20 flex items-center justify-center text-primary font-semibold text-sm">
                               {injection.injectionNumber}
                             </div>
                             <div>

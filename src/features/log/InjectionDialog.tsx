@@ -157,7 +157,7 @@ export function InjectionDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="glass-panel border-white/10 sm:max-w-xl p-0 overflow-hidden gap-0">
-        <div className="bg-gradient-to-r from-amber-500/15 to-sky-500/10 p-6 border-b border-white/5">
+        <div className="bg-gradient-to-r from-primary/15 to-transparent p-6 border-b border-white/5">
           <DialogHeader>
             <DialogTitle className="text-xl font-light tracking-wide text-white font-display">
               {isEditMode ? "Edit Log" : "Log Injection"}
@@ -183,7 +183,7 @@ export function InjectionDialog({
               type="date"
               value={dateValue}
               onChange={(event) => setDateValue(event.target.value)}
-              className="bg-white/5 border-white/10 text-white/80 focus-visible:ring-amber-500/50 rounded-xl invert-calendar-icon"
+              className="bg-white/5 border-white/10 text-white/80 focus-visible:ring-primary/50 rounded-xl"
               required
             />
           </div>
@@ -205,7 +205,7 @@ export function InjectionDialog({
                   value={doseMl}
                   onChange={(event) => setDoseMl(event.target.value)}
                   placeholder="0.35"
-                  className="bg-white/5 border-white/10 text-white placeholder:text-white/20 focus-visible:ring-amber-500/50 rounded-xl pr-10"
+                  className="bg-white/5 border-white/10 text-white placeholder:text-white/20 focus-visible:ring-primary/50 rounded-xl pr-10"
                   required
                 />
                 <span className="absolute right-3 top-2.5 text-xs text-white/30">
@@ -229,7 +229,7 @@ export function InjectionDialog({
                   value={concentration}
                   onChange={(event) => setConcentration(event.target.value)}
                   placeholder="200"
-                  className="bg-white/5 border-white/10 text-white placeholder:text-white/20 focus-visible:ring-amber-500/50 rounded-xl pr-14"
+                  className="bg-white/5 border-white/10 text-white placeholder:text-white/20 focus-visible:ring-primary/50 rounded-xl pr-14"
                   required
                 />
                 <span className="absolute right-3 top-2.5 text-xs text-white/30">
@@ -243,7 +243,7 @@ export function InjectionDialog({
             <span className="text-xs text-white/40 uppercase tracking-widest">
               Total Dosage
             </span>
-            <span className="text-lg font-light text-sky-200 drop-shadow-[0_0_8px_rgba(94,198,255,0.35)]">
+            <span className="text-lg font-light text-secondary drop-shadow-[0_0_8px_rgba(94,198,255,0.35)]">
               {doseMg !== null ? `${doseMg.toFixed(1)} mg` : "--"}
             </span>
           </div>
@@ -260,7 +260,7 @@ export function InjectionDialog({
               placeholder="Post-injection site, feeling, etc."
               value={notes}
               onChange={(event) => setNotes(event.target.value)}
-              className="bg-white/5 border-white/10 text-white placeholder:text-white/20 focus-visible:ring-amber-500/50 rounded-xl resize-none"
+              className="bg-white/5 border-white/10 text-white placeholder:text-white/20 focus-visible:ring-primary/50 rounded-xl resize-none"
             />
           </div>
 
@@ -276,7 +276,7 @@ export function InjectionDialog({
             <Button
               type="submit"
               disabled={!canSubmit || isSaving}
-              className="bg-[#FF9500] text-black hover:bg-[#FF6D00] font-semibold border-none rounded-xl shadow-[0_4px_15px_rgba(255,149,0,0.4)]"
+              className="bg-primary text-primary-foreground hover:bg-primary/90 font-semibold border-none rounded-xl shadow-[0_4px_15px_rgba(255,149,0,0.4)]"
             >
               {isSaving
                 ? "Saving..."

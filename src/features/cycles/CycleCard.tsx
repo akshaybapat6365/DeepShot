@@ -136,7 +136,7 @@ export function CycleCard({
             onChange={(e) =>
               onOpacityChange(protocol.id, parseFloat(e.target.value))
             }
-            className="flex-1 h-1 bg-white/10 rounded-full appearance-none cursor-pointer accent-amber-500"
+            className="flex-1 h-1 bg-white/10 rounded-full appearance-none cursor-pointer accent-primary"
           />
           <span className="text-[10px] text-white/50 w-8 text-right">
             {Math.round(opacity * 100)}%

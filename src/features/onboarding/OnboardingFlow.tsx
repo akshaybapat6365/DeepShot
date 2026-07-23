@@ -80,9 +80,9 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
                   className={cn(
                     "h-1.5 rounded-full transition-all duration-300",
                     i === step
-                      ? "w-8 bg-amber-500"
+                      ? "w-8 bg-primary"
                       : i < step
-                        ? "w-1.5 bg-amber-500/50"
+                        ? "w-1.5 bg-primary/50"
                         : "w-1.5 bg-white/20",
                   )}
                 />
@@ -113,7 +113,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
               transition={{ delay: 0.3 }}
             >
               <Button
-                className="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-medium rounded-xl"
+                className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-medium rounded-xl"
                 onClick={handleNext}
               >
                 {currentStep.action}

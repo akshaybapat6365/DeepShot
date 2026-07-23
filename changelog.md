@@ -31,6 +31,14 @@
 - Added a global ErrorBoundary (no more white-screen on runtime errors) and `MotionConfig reducedMotion="user"` so framer-motion finally honors OS reduced-motion.
 - Code splitting: LearnMorePage, OnboardingFlow, and the recharts trend chart are lazy; vendor chunks for firebase/framer-motion/recharts. Eager JS payload drops from a single 1,227 kB bundle to 944 kB across cacheable chunks (recharts' 326 kB now loads only when the dashboard shows).
 
+## 2026-07-23 — v2 Phase 4: one design system
+- Rewrote `src/index.css` as the single stylesheet (637 → ~210 lines) executing the MASTER.md identity: OLED `#05070B` background, amber `#F97316` primary, cyan `#22D3EE` secondary, one glass recipe, one static ambient vignette (animated aurora/mesh/blob layers deleted). Deleted `src/styles/` (design-system.css, epic-ui.css, epic-colors.css) and organic-shapes/page-transition components.
+- Typography per MASTER.md: Barlow Condensed (display) + Barlow (body), self-hosted via @fontsource (removes render-blocking Google Fonts import of 3 unused families).
+- Swept ~70 hardcoded hex values in components to semantic tokens; fixed the orange-buttons-with-teal-glow copy-paste bugs and warm+cool gradient mixes in dialog headers; harmonized protocol layer themes (amber→#F97316, cyan→#22D3EE, softer unified glows). All 10 stored themeKeys keep working.
+- Motion discipline: removed 42-cell staggered mount + hover-scale animations from calendar cells, hover-scale wrappers on buttons, and layout-shifting hover-lift translate; kept month-slide, dialog transitions, and tap feedback. `color-scheme: dark` fixes the invisible native date-picker icon.
+- Rebuilt the landing page calm: static hero, real feature cards, no purple blobs or fake stats. Added safe-area utilities, theme-color meta, viewport-fit=cover.
+- CSS bundle 71.9 → 60.7 kB; duplicate/contradictory class definitions gone.
+
 ## 2026-01-19
 - Rebuilt the left column to house active-cycle metrics and removed the header stat strip to reclaim calendar height.
 - Added focus-active toggle plus a horizontal cycle chip row; inactive cycles dim but remain visible.

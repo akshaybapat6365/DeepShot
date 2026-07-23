@@ -206,8 +206,8 @@ export function LearnMorePage({ onClose }: LearnMorePageProps) {
       <div className="sticky top-0 z-10 bg-black/80 backdrop-blur-md border-b border-white/10">
         <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500/20 to-orange-500/20 border border-amber-500/30 flex items-center justify-center">
-              <Icon className="w-5 h-5 text-amber-400" />
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary/20 to-orange-500/20 border border-primary/30 flex items-center justify-center">
+              <Icon className="w-5 h-5 text-primary" />
             </div>
             <div>
               <h2 className="text-lg font-semibold text-white">
@@ -237,7 +237,7 @@ export function LearnMorePage({ onClose }: LearnMorePageProps) {
               }}
               className={`h-1 rounded-full transition-all duration-300 ${
                 idx === currentSlide
-                  ? "w-8 bg-amber-500"
+                  ? "w-8 bg-primary"
                   : "w-4 bg-white/20 hover:bg-white/30"
               }`}
             />
@@ -274,7 +274,7 @@ export function LearnMorePage({ onClose }: LearnMorePageProps) {
                           transition={{ delay: idx * 0.1 }}
                           className="glass-card-2026 p-4 text-center"
                         >
-                          <p className="text-2xl font-bold text-amber-400">
+                          <p className="text-2xl font-bold text-primary">
                             {stat.value}
                           </p>
                           <p className="text-sm font-medium text-white">
@@ -330,8 +330,8 @@ export function LearnMorePage({ onClose }: LearnMorePageProps) {
                       transition={{ delay: idx * 0.1 }}
                       className="glass-card-2026 p-6 flex items-center gap-6"
                     >
-                      <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-500/20 to-orange-500/20 border border-amber-500/30 flex items-center justify-center shrink-0">
-                        <Clock className="w-8 h-8 text-amber-400" />
+                      <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary/20 to-orange-500/20 border border-primary/30 flex items-center justify-center shrink-0">
+                        <Clock className="w-8 h-8 text-primary" />
                       </div>
                       <div className="flex-1">
                         <h3 className="text-xl font-semibold text-white mb-1">
@@ -429,7 +429,7 @@ export function LearnMorePage({ onClose }: LearnMorePageProps) {
                             key={i}
                             className="flex items-center gap-2 text-white/70"
                           >
-                            <div className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                            <div className="w-1.5 h-1.5 rounded-full bg-primary" />
                             {item}
                           </li>
                         ))}
@@ -499,7 +499,7 @@ export function LearnMorePage({ onClose }: LearnMorePageProps) {
 
           <button
             onClick={nextSlide}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-400 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary/20 hover:bg-primary/30 text-primary transition-colors"
           >
             {currentSlide === slides.length - 1 ? "Finish" : "Next"}
             <ChevronRight className="w-5 h-5" />
@@ -599,8 +599,8 @@ function HormoneCycleVisual() {
 
         <defs>
           <radialGradient id="coreGradient">
-            <stop offset="0%" stopColor="#FF9500" />
-            <stop offset="100%" stopColor="#FF6D00" />
+            <stop offset="0%" stopColor="#F97316" />
+            <stop offset="100%" stopColor="#EA580C" />
           </radialGradient>
         </defs>
       </svg>
@@ -735,7 +735,7 @@ function TestosteroneCurveVisual() {
     <div className="glass-card-2026 p-8">
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-2">
-          <div className="w-3 h-3 rounded-full bg-amber-500"></div>
+          <div className="w-3 h-3 rounded-full bg-primary"></div>
           <span className="text-sm text-white/70">Single Weekly Injection</span>
         </div>
         <div className="flex items-center gap-2">
@@ -806,7 +806,7 @@ function TestosteroneCurveVisual() {
 
       <div className="mt-6 grid grid-cols-3 gap-4 text-center">
         <div className="p-4 rounded-xl bg-white/5">
-          <p className="text-2xl font-bold text-amber-400">~800</p>
+          <p className="text-2xl font-bold text-primary">~800</p>
           <p className="text-sm text-white/50">Peak (24-48h)</p>
         </div>
         <div className="p-4 rounded-xl bg-white/5">

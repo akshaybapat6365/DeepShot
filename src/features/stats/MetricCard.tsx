@@ -36,7 +36,7 @@ export function MetricCard({
         variant={highlight ? "glow" : "default"}
         className={cn(
           "p-4 cursor-pointer group",
-          highlight && "border-amber-500/30",
+          highlight && "border-primary/30",
         )}
       >
         <div className="flex items-start justify-between">
@@ -59,7 +59,7 @@ export function MetricCard({
         {trend && (
           <div className="mt-3 flex items-center gap-1.5">
             {trend === "up" ? (
-              <TrendingUp className="size-3 text-emerald-400" />
+              <TrendingUp className="size-3 text-success" />
             ) : trend === "down" ? (
               <TrendingDown className="size-3 text-rose-400" />
             ) : (
@@ -68,7 +68,7 @@ export function MetricCard({
             <span
               className={cn(
                 "text-xs",
-                trend === "up" && "text-emerald-400",
+                trend === "up" && "text-success",
                 trend === "down" && "text-rose-400",
                 trend === "neutral" && "text-white/40",
               )}

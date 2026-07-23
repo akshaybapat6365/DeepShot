@@ -1,4 +1,3 @@
-import { motion } from "framer-motion";
 import { CheckCircle2 } from "lucide-react";
 
 import type { Injection } from "@/hooks/useInjections";
@@ -10,7 +9,6 @@ import { getProtocolTheme } from "@/lib/protocolThemes";
 type CalendarCellProps = {
   date: Date;
   isCurrentMonth: boolean;
-  index: number;
   today: Date;
   selectedDate: Date;
   activeProtocol: Protocol | null;
@@ -28,7 +26,6 @@ type CalendarCellProps = {
 export function CalendarCell({
   date,
   isCurrentMonth,
-  index,
   today,
   selectedDate,
   activeProtocol,
@@ -105,7 +102,7 @@ export function CalendarCell({
           : "border-white/10 bg-white/5 text-white/70";
 
   return (
-    <motion.button
+    <button
       key={key}
       type="button"
       onClick={() => onSelectDate(date)}
@@ -118,15 +115,7 @@ export function CalendarCell({
       aria-label={`${formatDate(date)}. ${statusLabel || "No injection scheduled"}${doseLabel ? `. Dose: ${doseLabel}` : ""}`}
       aria-pressed={isSelected}
       aria-current={isToday ? "date" : undefined}
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, delay: index * 0.01 }}
-      whileHover={{
-        scale: 1.03,
-        transition: { duration: 0.15, ease: "easeOut" },
-      }}
-      whileTap={{ scale: 0.97 }}
-      className={`group relative flex flex-col p-2 text-left overflow-hidden calendar-day-epic ${focusTone} ${isCurrentMonth ? "" : "text-white/20 opacity-60"} ${hasActiveLayer ? `calendar-day-active ${primaryTheme.ring}` : ""} ${isSelected ? `ring-2 ${primaryTheme.ring} z-10 shadow-lg` : ""} ${isToday ? "bg-gradient-to-b from-amber-500/20 to-transparent border-amber-500/30" : ""}`}
+      className={`group relative flex flex-col p-2 text-left overflow-hidden calendar-day-epic ${focusTone} ${isCurrentMonth ? "" : "text-white/20 opacity-60"} ${hasActiveLayer ? `calendar-day-active ${primaryTheme.ring}` : ""} ${isSelected ? `ring-2 ${primaryTheme.ring} z-10 shadow-lg` : ""} ${isToday ? "bg-gradient-to-b from-primary/20 to-transparent border-primary/30" : ""}`}
     >
       {hasActiveLayer && (
         <span
@@ -134,14 +123,13 @@ export function CalendarCell({
         />
       )}
       <div className="flex items-start justify-between gap-1">
-        <motion.div
-          whileHover={{ scale: 1.1 }}
-          className={`text-sm font-bold ${isCurrentMonth ? "text-white" : "text-white/30"} ${isToday ? "text-amber-400" : ""} ${hasActiveLayer ? "group-hover:text-white" : ""}`}
+        <div
+          className={`text-sm font-bold ${isCurrentMonth ? "text-white" : "text-white/30"} ${isToday ? "text-primary" : ""} ${hasActiveLayer ? "group-hover:text-white" : ""}`}
         >
           {date.getDate()}
-        </motion.div>
+        </div>
         {isToday && (
-          <span className="px-1.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/30 text-[9px] font-bold uppercase tracking-wider text-amber-300">
+          <span className="px-1.5 py-0.5 rounded-full bg-primary/20 border border-primary/30 text-[9px] font-bold uppercase tracking-wider text-[#FDBA74]">
             Today
           </span>
         )}
@@ -155,24 +143,18 @@ export function CalendarCell({
       </div>
       <div className="flex-1 flex flex-col justify-center gap-1 min-h-0 w-full py-1">
         {doseLabel && (
-          <motion.p
-            initial={{ opacity: 0, x: -5 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.2, delay: 0.1 }}
+          <p
             className={`text-lg font-bold tracking-tight leading-tight ${primaryIsActive ? "text-white" : "text-white/95"} drop-shadow-sm`}
           >
             {doseLabel}
-          </motion.p>
+          </p>
         )}
         {primaryProtocolId && protocolLookup.get(primaryProtocolId)?.name && (
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.2, delay: 0.15 }}
+          <p
             className={`text-[10px] uppercase tracking-widest font-semibold ${primaryTheme.accentText} truncate w-full`}
           >
             {protocolLookup.get(primaryProtocolId)?.name}
-          </motion.p>
+          </p>
         )}
       </div>
       <div className="mt-auto w-full pt-2">
@@ -183,22 +165,13 @@ export function CalendarCell({
               const opacity = getProtocolOpacity(id);
               const isFirst = idx === 0;
               return (
-                <motion.span
+                <span
                   key={`${key}-${id}`}
-                  initial={{ scaleX: 0, opacity: 0 }}
-                  animate={{
-                    scaleX: 1,
-                    opacity: opacity,
-                  }}
-                  transition={{
-                    duration: 0.4,
-                    delay: idx * 0.08,
-                    ease: [0.4, 0, 0.2, 1],
-                  }}
                   className={`flex-1 h-3 rounded-lg shot-indicator ${isFirst ? "ring-2 ring-white/40" : ""}`}
                   style={{
+                    opacity,
                     background: `linear-gradient(135deg, ${theme.accentHex} 0%, ${theme.accentHex}dd 100%)`,
-                    boxShadow: `0 4px 15px ${theme.accentHex}60, 0 0 20px ${theme.accentHex}40`,
+                    boxShadow: `0 2px 10px ${theme.accentHex}40`,
                   }}
                 />
               );
@@ -213,9 +186,9 @@ export function CalendarCell({
       </div>
       {hasLogs && (
         <div className="absolute top-1/2 right-1 -translate-y-1/2">
-          <CheckCircle2 className="size-3.5 text-emerald-400 drop-shadow-[0_0_4px_rgba(52,211,153,0.6)]" />
+          <CheckCircle2 className="size-3.5 text-secondary drop-shadow-[0_0_4px_rgba(34,211,238,0.5)]" />
         </div>
       )}
-    </motion.button>
+    </button>
   );
 }

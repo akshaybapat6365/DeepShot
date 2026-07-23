@@ -54,7 +54,7 @@ export function CycleListDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="glass-panel border-white/10 sm:max-w-3xl p-0 overflow-hidden gap-0">
-        <div className="bg-gradient-to-r from-orange-500/20 to-cyan-500/10 border-b border-white/5 p-6">
+        <div className="bg-gradient-to-r from-primary/15 to-transparent border-b border-white/5 p-6">
           <DialogHeader>
             <DialogTitle className="text-2xl font-semibold tracking-wide text-white font-display">
               Cycle Library
@@ -65,7 +65,7 @@ export function CycleListDialog({
           </DialogHeader>
           <div className="mt-4">
             <Button
-              className="gap-2 bg-[#F97316] hover:bg-[#FB923C] text-slate-950"
+              className="gap-2 bg-primary hover:bg-primary/90 text-primary-foreground"
               onClick={onCreate}
             >
               <Plus className="size-4" />

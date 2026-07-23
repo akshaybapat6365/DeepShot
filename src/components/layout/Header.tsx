@@ -1,4 +1,3 @@
-import { motion } from "framer-motion";
 import { Layers, LogIn, LogOut, Plus, Repeat } from "lucide-react";
 import type { User } from "firebase/auth";
 
@@ -45,17 +44,17 @@ export function Header({
         <div className="hidden md:flex items-center gap-2">
           {user ? (
             <>
-              <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+              <div>
                 <Button
-                  className="gap-2 bg-[#FF9500] hover:bg-[#FF6D00] text-black font-semibold shadow-[0_4px_15px_rgba(45,212,191,0.4)]"
+                  className="gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold shadow-[var(--glow-primary)]"
                   onClick={onLogInjection}
                   disabled={!canLog}
                 >
                   <Plus className="size-4" />
                   <span>Log injection</span>
                 </Button>
-              </motion.div>
-              <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+              </div>
+              <div>
                 <Button
                   variant="outline"
                   className="border-blue-400/40 text-blue-100 hover:border-blue-300/70 hover:text-white"
@@ -64,8 +63,8 @@ export function Header({
                   <Layers className="size-4 mr-2" />
                   <span>Cycles</span>
                 </Button>
-              </motion.div>
-              <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+              </div>
+              <div>
                 <Button
                   variant="outline"
                   className="border-blue-400/30 text-blue-100 hover:border-blue-300/70 hover:text-white"
@@ -74,7 +73,7 @@ export function Header({
                   <Repeat className="size-4 mr-2" />
                   New cycle
                 </Button>
-              </motion.div>
+              </div>
               <Button
                 variant="ghost"
                 size="icon"
@@ -86,15 +85,15 @@ export function Header({
               </Button>
             </>
           ) : (
-            <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+            <div>
               <Button
-                className="gap-2 bg-[#FF9500] hover:bg-[#FF6D00] text-black font-semibold shadow-[0_4px_15px_rgba(45,212,191,0.4)]"
+                className="gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold shadow-[var(--glow-primary)]"
                 onClick={onLogin}
               >
                 <LogIn className="size-4" />
                 Sign In
               </Button>
-            </motion.div>
+            </div>
           )}
         </div>
       </div>

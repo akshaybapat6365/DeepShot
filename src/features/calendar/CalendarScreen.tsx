@@ -90,12 +90,11 @@ export function CalendarScreen({
           className="flex-1 grid grid-cols-7 grid-rows-6 h-full divide-x divide-y divide-white/10"
           style={{ minHeight: 0 }}
         >
-          {monthGrid.map(({ date, isCurrentMonth }, index) => (
+          {monthGrid.map(({ date, isCurrentMonth }) => (
             <CalendarCell
               key={date.getTime()}
               date={date}
               isCurrentMonth={isCurrentMonth}
-              index={index}
               today={today}
               selectedDate={selectedDate}
               activeProtocol={activeProtocol}

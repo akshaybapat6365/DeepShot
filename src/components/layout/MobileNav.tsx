@@ -56,9 +56,9 @@ function NavItem({
       className={cn(
         "relative flex flex-col items-center gap-1 p-3 transition-all",
         primary
-          ? "-mt-6 rounded-full bg-gradient-to-br from-amber-500 to-amber-600 p-4 shadow-lg shadow-amber-500/30"
+          ? "-mt-6 rounded-full bg-gradient-to-br from-primary to-primary p-4 shadow-lg shadow-primary/30"
           : "rounded-xl",
-        active && !primary && "text-amber-400",
+        active && !primary && "text-primary",
       )}
     >
       {active && !primary && (

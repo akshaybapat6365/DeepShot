@@ -111,11 +111,11 @@ export function MonthHeader({
             </div>
           )}
           <div className="flex items-center gap-2">
-            <span className="size-2.5 rounded-full bg-[#F97316]" />
+            <span className="size-2.5 rounded-full bg-primary" />
             Scheduled
           </div>
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="size-4 text-cyan-300" />
+            <CheckCircle2 className="size-4 text-secondary" />
             Logged
           </div>
           <div className="flex items-center gap-2">
@@ -123,7 +123,7 @@ export function MonthHeader({
             Past
           </div>
           <div className="flex items-center gap-2">
-            <span className="size-2.5 rounded-full border border-[#F97316]/70" />
+            <span className="size-2.5 rounded-full border border-primary/70" />
             Today
           </div>
         </div>

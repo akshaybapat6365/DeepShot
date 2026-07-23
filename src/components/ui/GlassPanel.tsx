@@ -28,8 +28,8 @@ export function GlassPanel({
           "shadow-[0_30px_60px_-15px_rgba(0,0,0,0.6)]",
         ],
         variant === "glow" && [
-          "border-amber-500/30",
-          "bg-gradient-to-br from-amber-500/10 to-transparent",
+          "border-primary/30",
+          "bg-gradient-to-br from-primary/10 to-transparent",
           "shadow-[0_0_40px_-10px_rgba(249,115,22,0.3)]",
         ],
         radius === "default" && "rounded-2xl",

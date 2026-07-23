@@ -7,7 +7,6 @@ import { AppShell } from "@/components/layout/AppShell";
 import { Header } from "@/components/layout/Header";
 import { MobileNav } from "@/components/layout/MobileNav";
 import { DashboardSkeleton } from "@/components/ui/LoadingSkeleton";
-import { PageTransition } from "@/components/page-transition";
 import { CalendarScreen } from "@/features/calendar/CalendarScreen";
 import { DayDetailPanel } from "@/features/calendar/DayDetailPanel";
 import { useCalendarData } from "@/features/calendar/useCalendarData";
@@ -416,8 +415,7 @@ function App() {
   }
 
   return (
-    <PageTransition>
-      <AppShell>
+    <AppShell>
         {showOnboarding && (
           <Suspense fallback={null}>
             <OnboardingFlow onComplete={handleOnboardingComplete} />
@@ -579,8 +577,7 @@ function App() {
           }
           defaultStartDate={selectedDate}
         />
-      </AppShell>
-    </PageTransition>
+    </AppShell>
   );
 }
 
