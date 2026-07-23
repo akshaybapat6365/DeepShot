@@ -17,6 +17,7 @@ import { Textarea } from "@/components/ui/textarea";
 import type { Protocol } from "@/hooks/useProtocols";
 import { createOrRestartProtocol, updateProtocol } from "@/lib/firestore";
 import { PROTOCOL_THEMES } from "@/lib/protocolThemes";
+import { DEFAULT_ESTER, ESTERS, normalizeEsterKey } from "@/lib/pk";
 import {
   generateInjectionSchedule,
   formatInterval,
@@ -78,6 +79,7 @@ export function ProtocolDialog({
   const [doseMl, setDoseMl] = useState("");
   const [concentration, setConcentration] = useState("");
   const [themeKey, setThemeKey] = useState(PROTOCOL_THEMES[0].key);
+  const [esterKey, setEsterKey] = useState<string>(DEFAULT_ESTER);
   const [notes, setNotes] = useState("");
   const [isSaving, setIsSaving] = useState(false);
 
@@ -102,6 +104,7 @@ export function ProtocolDialog({
     setDoseMl(initialProtocol?.doseMl.toString() ?? "");
     setConcentration(initialProtocol?.concentrationMgPerMl.toString() ?? "");
     setThemeKey(initialProtocol?.themeKey ?? PROTOCOL_THEMES[0].key);
+    setEsterKey(normalizeEsterKey(initialProtocol?.esterKey));
     setNotes(initialProtocol?.notes ?? "");
     setShowCalculator(false);
   }, [open, initialProtocol, defaultStartDate]);
@@ -201,6 +204,7 @@ export function ProtocolDialog({
           doseMl: doseNumber,
           concentrationMgPerMl: concentrationNumber,
           themeKey,
+          esterKey,
           notes: notes.trim() || "",
         });
         toast.success("Cycle updated.");
@@ -213,6 +217,7 @@ export function ProtocolDialog({
           doseMl: doseNumber,
           concentrationMgPerMl: concentrationNumber,
           themeKey,
+          esterKey,
           notes: notes.trim() || "",
         });
         toast.success("Cycle saved.");
@@ -312,6 +317,35 @@ export function ProtocolDialog({
                   </button>
                 ))}
               </div>
+            </div>
+
+            {/* Ester (PK model) */}
+            <div className="space-y-3">
+              <Label className="text-white/60 text-xs uppercase tracking-widest">
+                Ester
+              </Label>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {Object.values(ESTERS).map((ester) => (
+                  <button
+                    key={ester.key}
+                    type="button"
+                    onClick={() => setEsterKey(ester.key)}
+                    className={`h-11 md:h-10 rounded-xl border text-xs font-medium transition-colors ${
+                      esterKey === ester.key
+                        ? "border-primary/60 bg-primary/15 text-[#FDBA74]"
+                        : "border-white/10 bg-white/5 text-white/60 hover:text-white"
+                    }`}
+                  >
+                    {ester.label}
+                    <span className="block text-[9px] text-white/40">
+                      t½ ≈ {ester.halfLifeDays}d
+                    </span>
+                  </button>
+                ))}
+              </div>
+              <p className="text-[11px] text-white/40">
+                Used only for the estimated level curve.
+              </p>
             </div>
 
             {/* Interval Presets */}

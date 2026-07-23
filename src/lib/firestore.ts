@@ -113,6 +113,7 @@ export async function createOrRestartProtocol(
     doseMl: number;
     concentrationMgPerMl: number;
     themeKey?: string;
+    esterKey?: string;
     notes?: string;
   }
 ) {
@@ -141,6 +142,7 @@ export async function createOrRestartProtocol(
     concentrationMgPerMl: data.concentrationMgPerMl,
     isActive: true,
     themeKey: data.themeKey ?? "ember",
+    esterKey: data.esterKey ?? "enanthate",
     isTrashed: false,
     notes: data.notes ?? "",
     createdAt: serverTimestamp(),
@@ -202,6 +204,7 @@ export async function updateProtocol(
     doseMl: number;
     concentrationMgPerMl: number;
     themeKey?: string;
+    esterKey?: string;
     notes?: string;
   }
 ) {
@@ -213,6 +216,7 @@ export async function updateProtocol(
     doseMl: data.doseMl,
     concentrationMgPerMl: data.concentrationMgPerMl,
     themeKey: data.themeKey ?? "ember",
+    esterKey: data.esterKey ?? "enanthate",
     notes: data.notes ?? "",
     updatedAt: serverTimestamp(),
   });

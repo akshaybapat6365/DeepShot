@@ -12,7 +12,7 @@
 - [x] Phase 5: Mobile-first UX — responsive calendar cells, bottom sheets, 44px targets, swipe months, working mobile nav.
 - [x] Phase 6: Settings screen — profile, preferences, JSON/CSV export, trash manager. (Covers "profile settings UI" + export half of import/export.)
 - [x] Phase 7: PWA — installable, offline, icons, manifest.
-- [ ] Phase 8: Level Curve — estimated relative T-level chart from ester half-lives (clearly-labeled estimate).
+- [x] Phase 8: Level Curve — estimated relative T-level chart from ester half-lives (clearly-labeled estimate).
 - [ ] Phase 9: Docs + optional CI deploy + final QA.
 
 ## Next

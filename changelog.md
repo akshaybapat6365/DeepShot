@@ -60,6 +60,11 @@
 - Manifest (standalone, OLED theme) + generated icon set: 192/512, maskable 512, apple-touch-icon 180 — "Add to Home Screen" now installs a real app icon instead of a screenshot tile.
 - iOS meta tags (black-translucent status bar); firebase.json serves the manifest with revalidation + correct content type.
 
+## 2026-07-23 — v2 Phase 8: Level Curve (signature feature)
+- New "Estimated T" panel: one-compartment pharmacokinetic model (Bateman function) superposing every logged shot of the active cycle, projected 6 weeks ahead from the schedule, with the theoretical steady-state band shaded. Current level shown as % of steady-state average — never ng/dL.
+- Ester picker on cycles (propionate / enanthate / cypionate / undecanoate with published depot half-lives); stored as optional `esterKey` (old protocols default to enanthate — no migration).
+- Persistent "not medical advice — rely on bloodwork" disclaimer with an expandable methodology note. 12 new pk tests (superposition, half-life decay, steady-state convergence, ED-vs-weekly flatness).
+
 ## 2026-01-19
 - Rebuilt the left column to house active-cycle metrics and removed the header stat strip to reclaim calendar height.
 - Added focus-active toggle plus a horizontal cycle chip row; inactive cycles dim but remain visible.

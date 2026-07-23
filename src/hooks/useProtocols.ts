@@ -20,6 +20,8 @@ export type Protocol = {
   doseMl: number;
   isActive: boolean;
   themeKey?: string;
+  /** Testosterone ester (PK model); defaults to enanthate when absent. */
+  esterKey?: string;
   notes?: string;
   isTrashed?: boolean;
   trashedAt?: Date | null;

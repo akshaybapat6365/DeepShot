@@ -19,6 +19,7 @@ import { LayerControls } from "@/features/cycles/LayerControls";
 import { NoCycleCard } from "@/features/cycles/NoCycleCard";
 import { ProtocolDialog } from "@/features/cycles/ProtocolDialog";
 import { LandingScreen } from "@/features/landing/LandingScreen";
+import { LevelCurvePanel } from "@/features/levels/LevelCurvePanel";
 import { InjectionDialog } from "@/features/log/InjectionDialog";
 import { StatsCard } from "@/features/stats/StatsCard";
 import { useAuth } from "@/hooks/useAuth";
@@ -510,6 +511,12 @@ function App() {
                   mgPerInjection={mgPerInjection}
                   mgPerWeek={mgPerWeek}
                   onOpenNewCycle={handleOpenNewCycle}
+                />
+
+                <LevelCurvePanel
+                  activeProtocol={activeProtocol}
+                  injections={injectionsClean}
+                  today={today}
                 />
 
                 <StatsCard monthStats={monthStats} injections={injectionsClean} />
