@@ -65,6 +65,10 @@
 - Ester picker on cycles (propionate / enanthate / cypionate / undecanoate with published depot half-lives); stored as optional `esterKey` (old protocols default to enanthate — no migration).
 - Persistent "not medical advice — rely on bloodwork" disclaimer with an expandable methodology note. 12 new pk tests (superposition, half-life decay, steady-state convergence, ED-vs-weekly flatness).
 
+## 2026-07-23 — v2 Phase 9: docs, optional auto-deploy
+- Optional GitHub Actions deploy workflow: pushes to `main` deploy hosting once the `FIREBASE_SERVICE_ACCOUNT_DEEPSHOT` secret exists; skips gracefully until then (deploys stay manual).
+- README rewritten for v2 (features, source layout, PK model, deploy + console checklist, roadmap); agent.md design-system notes synced to the single-token reality.
+
 ## 2026-01-19
 - Rebuilt the left column to house active-cycle metrics and removed the header stat strip to reclaim calendar height.
 - Added focus-active toggle plus a horizontal cycle chip row; inactive cycles dim but remain visible.

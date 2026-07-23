@@ -13,7 +13,7 @@
 - [x] Phase 6: Settings screen — profile, preferences, JSON/CSV export, trash manager. (Covers "profile settings UI" + export half of import/export.)
 - [x] Phase 7: PWA — installable, offline, icons, manifest.
 - [x] Phase 8: Level Curve — estimated relative T-level chart from ester half-lives (clearly-labeled estimate).
-- [ ] Phase 9: Docs + optional CI deploy + final QA.
+- [x] Phase 9: Docs + optional CI deploy + final QA.
 
 ## Next
 - [ ] Add validation for injection edit conflicts (duplicate same-day logs).
