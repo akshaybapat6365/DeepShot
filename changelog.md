@@ -25,6 +25,12 @@
 - Onboarding trigger fixed (was unreachable): shows once for signed-in accounts with no data, dismissal stored in settings.
 - Closing the sign-in popup no longer shows an error toast (deliberate cancel).
 
+## 2026-07-23 — v2 Phase 3: decomposed the App.tsx monolith
+- Split the 1,849-line `App.tsx` into `src/app/` (App shell ~490 lines, AppProviders, ErrorBoundary) + `src/features/{landing,calendar,cycles,log,stats,onboarding,learn}` + `src/components/layout/{AppShell,Header,MobileNav}`. All JSX/memo bodies moved verbatim — zero visual change (verified by screenshot).
+- New `features/calendar/useCalendarData` hook owns every derived map (schedule, logs, stats, selected-day) with unchanged memo dependencies.
+- Added a global ErrorBoundary (no more white-screen on runtime errors) and `MotionConfig reducedMotion="user"` so framer-motion finally honors OS reduced-motion.
+- Code splitting: LearnMorePage, OnboardingFlow, and the recharts trend chart are lazy; vendor chunks for firebase/framer-motion/recharts. Eager JS payload drops from a single 1,227 kB bundle to 944 kB across cacheable chunks (recharts' 326 kB now loads only when the dashboard shows).
+
 ## 2026-01-19
 - Rebuilt the left column to house active-cycle metrics and removed the header stat strip to reclaim calendar height.
 - Added focus-active toggle plus a horizontal cycle chip row; inactive cycles dim but remain visible.

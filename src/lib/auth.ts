@@ -58,8 +58,22 @@ const shouldFallBackToRedirect = (code: string) =>
   code === "auth/popup-blocked" ||
   code === "auth/operation-not-supported-in-this-environment";
 
-const getAuthErrorCode = (error: unknown) => {
+export const getAuthErrorCode = (error: unknown) => {
   if (!error || typeof error !== "object") return null;
   if ("code" in error && typeof error.code === "string") return error.code;
   return null;
+};
+
+export const formatAuthError = (error: unknown) => {
+  const code = getAuthErrorCode(error) ?? "";
+  if (code === "auth/unauthorized-domain") {
+    return "Sign-in isn't authorized for this domain. Open https://deepshot.web.app (or add this domain in Firebase Auth settings).";
+  }
+  if (code === "auth/popup-blocked") {
+    return "Popup blocked. Retrying with redirect.";
+  }
+  if (code) {
+    return `Sign in failed (${code}).`;
+  }
+  return "Sign in failed. Please try again.";
 };
