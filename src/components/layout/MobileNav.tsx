@@ -1,87 +1,65 @@
-import { motion } from "framer-motion";
-import { Calendar, Plus, Layers } from "lucide-react";
+import { CalendarDays, Layers, Plus, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-interface MobileNavProps {
+type MobileNavProps = {
+  onTodayClick: () => void;
   onLogClick: () => void;
   onCyclesClick: () => void;
-  activeTab?: string;
-}
+  onSettingsClick: () => void;
+  canLog: boolean;
+};
 
 export function MobileNav({
+  onTodayClick,
   onLogClick,
   onCyclesClick,
-  activeTab = "calendar",
+  onSettingsClick,
+  canLog,
 }: MobileNavProps) {
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 md:hidden pb-safe">
-      <div className="mx-4 mb-4 rounded-2xl border border-white/10 bg-[#0B111A]/95 backdrop-blur-xl shadow-2xl">
-        <div className="flex items-center justify-around p-2">
-          <NavItem
-            icon={Calendar}
-            label="Calendar"
-            active={activeTab === "calendar"}
-          />
-          <NavItem icon={Plus} label="Log" primary onClick={onLogClick} />
-          <NavItem
-            icon={Layers}
-            label="Cycles"
-            active={activeTab === "cycles"}
-            onClick={onCyclesClick}
-          />
+    <nav
+      aria-label="Primary"
+      className="fixed bottom-0 left-0 right-0 z-40 md:hidden pb-safe"
+    >
+      <div className="mx-4 mb-3 rounded-2xl border border-white/10 bg-[hsl(var(--card))]/95 backdrop-blur-xl shadow-[var(--shadow-card)]">
+        <div className="flex items-center justify-around px-2 py-1.5">
+          <NavItem icon={CalendarDays} label="Today" onClick={onTodayClick} />
+          <NavItem icon={Layers} label="Cycles" onClick={onCyclesClick} />
+          <button
+            type="button"
+            onClick={onLogClick}
+            disabled={!canLog}
+            aria-label="Log injection"
+            className="-mt-7 grid place-items-center size-14 rounded-full bg-primary text-primary-foreground shadow-[var(--glow-primary)] disabled:opacity-40 active:scale-95 transition-transform"
+          >
+            <Plus className="size-6" />
+          </button>
+          <NavItem icon={Settings} label="Settings" onClick={onSettingsClick} />
         </div>
       </div>
     </nav>
   );
 }
 
-interface NavItemProps {
+type NavItemProps = {
   icon: React.ComponentType<{ className?: string }>;
   label: string;
-  active?: boolean;
-  primary?: boolean;
-  onClick?: () => void;
-}
+  onClick: () => void;
+  className?: string;
+};
 
-function NavItem({
-  icon: Icon,
-  label,
-  active = false,
-  primary = false,
-  onClick,
-}: NavItemProps) {
+function NavItem({ icon: Icon, label, onClick, className }: NavItemProps) {
   return (
     <button
+      type="button"
       onClick={onClick}
       className={cn(
-        "relative flex flex-col items-center gap-1 p-3 transition-all",
-        primary
-          ? "-mt-6 rounded-full bg-gradient-to-br from-amber-500 to-amber-600 p-4 shadow-lg shadow-amber-500/30"
-          : "rounded-xl",
-        active && !primary && "text-amber-400",
+        "flex min-h-11 min-w-16 flex-col items-center justify-center gap-0.5 rounded-xl px-3 py-1.5 text-white/70 active:bg-white/10 transition-colors",
+        className,
       )}
     >
-      {active && !primary && (
-        <motion.div
-          layoutId="activeNav"
-          className="absolute inset-0 rounded-xl bg-white/10"
-          transition={{ type: "spring", stiffness: 500, damping: 30 }}
-        />
-      )}
-      <Icon
-        className={cn(
-          "relative z-10",
-          primary ? "size-6 text-white" : "size-5",
-        )}
-      />
-      <span
-        className={cn(
-          "relative z-10 text-[10px] font-medium",
-          primary ? "text-white" : "text-white/60",
-        )}
-      >
-        {label}
-      </span>
+      <Icon className="size-5" />
+      <span className="text-[10px] font-medium">{label}</span>
     </button>
   );
 }

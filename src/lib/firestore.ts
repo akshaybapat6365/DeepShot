@@ -2,6 +2,7 @@ import type { User } from "firebase/auth";
 import {
   addDoc,
   collection,
+  deleteDoc,
   doc,
   getDoc,
   getDocs,
@@ -112,6 +113,7 @@ export async function createOrRestartProtocol(
     doseMl: number;
     concentrationMgPerMl: number;
     themeKey?: string;
+    esterKey?: string;
     notes?: string;
   }
 ) {
@@ -140,31 +142,24 @@ export async function createOrRestartProtocol(
     concentrationMgPerMl: data.concentrationMgPerMl,
     isActive: true,
     themeKey: data.themeKey ?? "ember",
+    esterKey: data.esterKey ?? "enanthate",
     isTrashed: false,
     notes: data.notes ?? "",
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   });
 
+  // Deep-merge only defaultProtocol so concurrent settings writes (which
+  // replace the whole settings map) are never clobbered with stale fields.
   const userRef = doc(db, "users", uid);
-  const userSnap = await getDoc(userRef);
-  const timezone = userSnap.exists()
-    ? (userSnap.data()?.settings?.timezone as string | undefined) ?? "UTC"
-    : Intl.DateTimeFormat().resolvedOptions().timeZone ?? "UTC";
-
-  const userPayload: Record<string, unknown> = {
-    settings: {
-      timezone,
-      defaultProtocol: newRef.id,
+  batch.set(
+    userRef,
+    {
+      settings: { defaultProtocol: newRef.id },
+      updatedAt: serverTimestamp(),
     },
-    updatedAt: serverTimestamp(),
-  };
-
-  if (!userSnap.exists()) {
-    userPayload.createdAt = serverTimestamp();
-  }
-
-  batch.set(userRef, userPayload, { merge: true });
+    { merge: true },
+  );
 
   await batch.commit();
   return newRef.id;
@@ -209,6 +204,7 @@ export async function updateProtocol(
     doseMl: number;
     concentrationMgPerMl: number;
     themeKey?: string;
+    esterKey?: string;
     notes?: string;
   }
 ) {
@@ -220,6 +216,7 @@ export async function updateProtocol(
     doseMl: data.doseMl,
     concentrationMgPerMl: data.concentrationMgPerMl,
     themeKey: data.themeKey ?? "ember",
+    esterKey: data.esterKey ?? "enanthate",
     notes: data.notes ?? "",
     updatedAt: serverTimestamp(),
   });
@@ -246,4 +243,38 @@ export async function restoreProtocol(params: {
     trashedAt: null,
     updatedAt: serverTimestamp(),
   });
+}
+
+export async function deleteInjectionForever(params: {
+  uid: string;
+  injectionId: string;
+}) {
+  await deleteDoc(
+    doc(db, `users/${params.uid}/injections`, params.injectionId),
+  );
+}
+
+/**
+ * Permanently delete a protocol AND every injection logged against it.
+ * Batched in chunks of 500 (Firestore write-batch limit).
+ */
+export async function deleteProtocolForever(params: {
+  uid: string;
+  protocolId: string;
+}) {
+  const injectionsQ = query(
+    collection(db, `users/${params.uid}/injections`),
+    where("protocolId", "==", params.protocolId),
+  );
+  const snap = await getDocs(injectionsQ);
+  const refs = [
+    ...snap.docs.map((docSnap) => docSnap.ref),
+    doc(db, `users/${params.uid}/protocols`, params.protocolId),
+  ];
+
+  for (let i = 0; i < refs.length; i += 500) {
+    const batch = writeBatch(db);
+    refs.slice(i, i + 500).forEach((ref) => batch.delete(ref));
+    await batch.commit();
+  }
 }

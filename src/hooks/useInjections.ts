@@ -41,11 +41,13 @@ export function useInjections(uid?: string) {
   const [state, setState] = useState<{
     injections: Injection[];
     loadedUid: string | null;
-  }>({ injections: [], loadedUid: null });
+    error: boolean;
+  }>({ injections: [], loadedUid: null, error: false });
 
   const injections =
     uid && state.loadedUid === uid ? state.injections : [];
   const loading = uid ? state.loadedUid !== uid : false;
+  const error = uid && state.loadedUid === uid ? state.error : false;
 
   useEffect(() => {
     if (!uid) return;
@@ -70,15 +72,21 @@ export function useInjections(uid?: string) {
             trashedAt: toDate(data.trashedAt),
           } as Injection;
         });
-        setState({ injections: next, loadedUid: uid });
+        setState({ injections: next, loadedUid: uid, error: false });
       },
       () => {
-        setState({ injections: [], loadedUid: uid });
+        // Keep last-known data for this uid instead of wiping to [] — a
+        // transient read error must not look like deleted history.
+        setState((prev) => ({
+          injections: prev.loadedUid === uid ? prev.injections : [],
+          loadedUid: uid,
+          error: true,
+        }));
       }
     );
 
     return () => unsubscribe();
   }, [uid]);
 
-  return { injections, loading };
+  return { injections, loading, error };
 }

@@ -8,7 +8,12 @@ import {
   indexedDBLocalPersistence,
   initializeAuth,
 } from "firebase/auth";
-import { getFirestore } from "firebase/firestore";
+import {
+  getFirestore,
+  initializeFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
+} from "firebase/firestore";
 
 const authDomain = import.meta.env.VITE_FIREBASE_AUTH_DOMAIN;
 
@@ -36,4 +41,13 @@ export const auth = apps.length
       popupRedirectResolver: browserPopupRedirectResolver,
     });
 
-export const db = getFirestore(app);
+// Persistent local cache: instant cold starts with data, offline reads, and
+// durable queued writes. Falls back to memory cache internally when IndexedDB
+// is unavailable (e.g. some private-browsing modes).
+export const db = apps.length
+  ? getFirestore(app)
+  : initializeFirestore(app, {
+      localCache: persistentLocalCache({
+        tabManager: persistentMultipleTabManager(),
+      }),
+    });

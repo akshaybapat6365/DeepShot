@@ -29,17 +29,24 @@
 - Soft delete only; trash + restore for protocols and injections.
 
 ## Firestore schema (extended)
+- users/{uid}
+  - settings (versioned map — see readme.md; source of truth for preferences)
 - users/{uid}/protocols/{protocolId}
   - name, startDate, endDate|null, intervalDays, doseMl, concentrationMgPerMl
-  - isActive, themeKey, isTrashed, trashedAt, notes, createdAt, updatedAt
+  - isActive, themeKey, esterKey, isTrashed, trashedAt, notes, createdAt, updatedAt
 - users/{uid}/injections/{injectionId}
   - protocolId, date, doseMl, concentrationMgPerMl, doseMg
   - isTrashed, trashedAt, notes, createdAt, updatedAt
 
-## Design system notes
-- Theme accents: amber + sky (multi-theme via `protocolThemes`).
-- Use layered shadows, rounded corners, and bold typography (Space Grotesk).
-- Avoid generic UI grids, weak contrast, or low-visibility calendars.
+## Design system notes (v2 — single source of truth)
+- ONE stylesheet: `src/index.css` tokens executing `design-system/deepshot/MASTER.md`.
+- OLED `#05070B` background, amber `#F97316` primary, cyan `#22D3EE` secondary.
+- Typography: Barlow Condensed (display) + Barlow (body) via @fontsource.
+- One glass recipe (`.glass-panel`), one card recipe (`.card-soft`), shared
+  glow token. NO new hardcoded hex in components — use semantic tokens.
+- Motion is disciplined: month slide, dialog/sheet transitions, tap feedback
+  only. No staggered mounts, no hover-scale, respect reduced motion.
+- Mobile-first: ≥44px touch targets, bottom sheets below md, safe areas.
 
 ## Documentation loop
 - Update `changelog.md` for every material change.
