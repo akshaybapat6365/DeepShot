@@ -2,14 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { ResponsiveDialog } from "@/components/ui/ResponsiveDialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -155,19 +148,24 @@ export function InjectionDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="glass-panel border-white/10 sm:max-w-xl p-0 overflow-hidden gap-0">
+    <ResponsiveDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      ariaLabel={isEditMode ? "Edit injection log" : "Log injection"}
+      contentClassName="glass-panel border-white/10 sm:max-w-xl p-0 overflow-hidden gap-0"
+      sheetBodyClassName="p-0"
+    >
         <div className="bg-gradient-to-r from-primary/15 to-transparent p-6 border-b border-white/5">
-          <DialogHeader>
-            <DialogTitle className="text-xl font-light tracking-wide text-white font-display">
+          <div className="flex flex-col space-y-1.5">
+            <h2 className="text-xl font-light tracking-wide text-white font-display">
               {isEditMode ? "Edit Log" : "Log Injection"}
-            </DialogTitle>
-            <DialogDescription className="text-white/40">
+            </h2>
+            <p className="text-sm text-white/40">
               {isEditMode
                 ? "Update the historical record."
                 : `Recording dose for ${displayProtocolName}.`}
-            </DialogDescription>
-          </DialogHeader>
+            </p>
+          </div>
         </div>
 
         <form className="p-6 space-y-6" onSubmit={handleSubmit}>
@@ -264,7 +262,7 @@ export function InjectionDialog({
             />
           </div>
 
-          <DialogFooter className="gap-3 sm:gap-0 pt-2">
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2 gap-3 sm:gap-0 pt-2">
             <Button
               type="button"
               variant="ghost"
@@ -276,7 +274,7 @@ export function InjectionDialog({
             <Button
               type="submit"
               disabled={!canSubmit || isSaving}
-              className="bg-primary text-primary-foreground hover:bg-primary/90 font-semibold border-none rounded-xl shadow-[0_4px_15px_rgba(255,149,0,0.4)]"
+              className="bg-primary text-primary-foreground hover:bg-primary/90 font-semibold border-none rounded-xl shadow-[var(--glow-primary)]"
             >
               {isSaving
                 ? "Saving..."
@@ -284,9 +282,8 @@ export function InjectionDialog({
                   ? "Update Log"
                   : "Log Injection"}
             </Button>
-          </DialogFooter>
+          </div>
         </form>
-      </DialogContent>
-    </Dialog>
+    </ResponsiveDialog>
   );
 }

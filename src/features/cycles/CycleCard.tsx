@@ -93,7 +93,7 @@ export function CycleCard({
             <Button
               variant="ghost"
               size="icon"
-              className="text-white/70 hover:text-white size-7"
+              className="text-white/70 hover:text-white size-11 md:size-8"
               onClick={() => onToggleVisibility(protocol.id)}
               aria-label={isVisible ? "Hide cycle" : "Show cycle"}
             >
@@ -106,7 +106,7 @@ export function CycleCard({
             <Button
               variant="ghost"
               size="icon"
-              className="text-white/70 hover:text-white size-7"
+              className="text-white/70 hover:text-white size-11 md:size-8"
               onClick={() => onEdit(protocol)}
               aria-label="Edit cycle"
             >
@@ -115,7 +115,7 @@ export function CycleCard({
             <Button
               variant="ghost"
               size="icon"
-              className="text-white/70 hover:text-white size-7"
+              className="text-white/70 hover:text-white size-11 md:size-8"
               onClick={() => onTrash(protocol)}
               aria-label="Trash cycle"
             >
@@ -136,7 +136,8 @@ export function CycleCard({
             onChange={(e) =>
               onOpacityChange(protocol.id, parseFloat(e.target.value))
             }
-            className="flex-1 h-1 bg-white/10 rounded-full appearance-none cursor-pointer accent-primary"
+            aria-label={`${protocol.name} layer opacity`}
+            className="opacity-slider flex-1 cursor-pointer accent-primary"
           />
           <span className="text-[10px] text-white/50 w-8 text-right">
             {Math.round(opacity * 100)}%

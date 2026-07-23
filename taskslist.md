@@ -9,7 +9,7 @@
 - [x] Phase 2: Persistence & auth — settings that survive sessions, same-origin auth redirect, offline cache, surfaced sync errors.
 - [x] Phase 3: Decompose App.tsx into app/ + features/ modules (zero visual change), code splitting.
 - [x] Phase 4: Design system consolidation — one token set (OLED + amber + cyan), delete competing stylesheets.
-- [ ] Phase 5: Mobile-first UX — responsive calendar cells, bottom sheets, 44px targets, swipe months, working mobile nav.
+- [x] Phase 5: Mobile-first UX — responsive calendar cells, bottom sheets, 44px targets, swipe months, working mobile nav.
 - [ ] Phase 6: Settings screen — profile, preferences, JSON/CSV export, trash manager. (Covers "profile settings UI" + export half of import/export.)
 - [ ] Phase 7: PWA — installable, offline, icons, manifest.
 - [ ] Phase 8: Level Curve — estimated relative T-level chart from ester half-lives (clearly-labeled estimate).

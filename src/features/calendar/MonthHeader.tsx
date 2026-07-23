@@ -85,7 +85,7 @@ export function MonthHeader({
           </Button>
           <Button
             variant="outline"
-            className="border-white/15 text-white/70 hover:text-white"
+            className="hidden md:inline-flex border-white/15 text-white/70 hover:text-white"
             onClick={onExport}
             data-export-ignore="true"
           >

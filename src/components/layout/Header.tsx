@@ -1,4 +1,4 @@
-import { Layers, LogIn, LogOut, Plus, Repeat } from "lucide-react";
+import { Layers, LogIn, LogOut, Plus, Repeat, Settings } from "lucide-react";
 import type { User } from "firebase/auth";
 
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,7 @@ type HeaderProps = {
   onLogInjection: () => void;
   onOpenCycleList: () => void;
   onOpenNewCycle: () => void;
+  onOpenSettings: () => void;
   onLogin: () => void;
   onLogout: () => void;
 };
@@ -19,6 +20,7 @@ export function Header({
   onLogInjection,
   onOpenCycleList,
   onOpenNewCycle,
+  onOpenSettings,
   onLogin,
   onLogout,
 }: HeaderProps) {
@@ -74,6 +76,15 @@ export function Header({
                   New cycle
                 </Button>
               </div>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="text-white/70 hover:text-white"
+                onClick={onOpenSettings}
+                aria-label="Settings"
+              >
+                <Settings className="size-4" />
+              </Button>
               <Button
                 variant="ghost"
                 size="icon"

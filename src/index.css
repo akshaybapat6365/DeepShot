@@ -211,3 +211,39 @@
     margin-bottom: env(safe-area-inset-bottom, 0px);
   }
 }
+
+/* Opacity slider: 4px visual track inside a 44px hit area, 20px thumb. */
+@layer components {
+  .opacity-slider {
+    appearance: none;
+    -webkit-appearance: none;
+    height: 44px;
+    background: transparent;
+  }
+  .opacity-slider::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 999px;
+    background: hsl(0 0% 100% / 0.1);
+  }
+  .opacity-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    margin-top: -8px;
+    border-radius: 999px;
+    background: hsl(var(--primary));
+    border: 2px solid hsl(var(--background));
+  }
+  .opacity-slider::-moz-range-track {
+    height: 4px;
+    border-radius: 999px;
+    background: hsl(0 0% 100% / 0.1);
+  }
+  .opacity-slider::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    background: hsl(var(--primary));
+    border: 2px solid hsl(var(--background));
+  }
+}

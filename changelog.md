@@ -39,6 +39,16 @@
 - Rebuilt the landing page calm: static hero, real feature cards, no purple blobs or fake stats. Added safe-area utilities, theme-color meta, viewport-fit=cover.
 - CSS bundle 71.9 → 60.7 kB; duplicate/contradictory class definitions gone.
 
+## 2026-07-23 — v2 Phase 5: mobile-first UX
+- **Responsive calendar cells**: phones show day number + color dots + logged check (legible at 375px); tablets add status pills, dose, and layer bars; desktop adds the protocol name. New "compact" density setting forces the minimal look at any width.
+- Calendar height is fluid below `lg` (natural rows + page scroll) — no more vh-locked truncation on phones; desktop keeps the full-viewport control-room grid.
+- **Day detail bottom sheet** (vaul): tapping a day on phone/tablet opens a thumb-reachable sheet with schedule, logs (edit/trash), and a "Log injection for this day" CTA. The sidebar detail panel is now desktop-only.
+- **All three dialogs are bottom sheets on phones** via the revived ResponsiveDialog (centered modals from md up), safe-area padded.
+- **Swipe left/right on the calendar changes month** (framer drag, 56px/velocity threshold); chevrons stay for accessibility.
+- **Touch targets ≥44px everywhere**: button size variants are touch-first (`h-11` on phones, compact on md+), cycle icon buttons up from 28px, opacity slider now a 44px hit area with a 20px thumb.
+- **MobileNav rebuilt**: Today / Cycles / Log (primary FAB) / Settings — every tab works, hidden when signed out, safe-area aware. Sign-out, settings, and JPEG export are finally reachable on phones via the new Settings overlay (desktop gets a header gear icon too).
+- JPEG export renders at 2x on phones (3x desktop) to avoid memory spikes; export button hidden on phone month header (lives in Settings).
+
 ## 2026-01-19
 - Rebuilt the left column to house active-cycle metrics and removed the header stat strip to reclaim calendar height.
 - Added focus-active toggle plus a horizontal cycle chip row; inactive cycles dim but remain visible.

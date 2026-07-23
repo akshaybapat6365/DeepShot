@@ -1,13 +1,7 @@
 import { CheckCircle2, Eye, EyeOff, Pencil, Plus, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { ResponsiveDialog } from "@/components/ui/ResponsiveDialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { type Protocol } from "@/hooks/useProtocols";
 import { getProtocolTheme } from "@/lib/protocolThemes";
@@ -52,17 +46,22 @@ export function CycleListDialog({
   onCreate,
 }: CycleListDialogProps) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="glass-panel border-white/10 sm:max-w-3xl p-0 overflow-hidden gap-0">
+    <ResponsiveDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      ariaLabel="Cycle library"
+      contentClassName="glass-panel border-white/10 sm:max-w-3xl p-0 overflow-hidden gap-0"
+      sheetBodyClassName="p-0"
+    >
         <div className="bg-gradient-to-r from-primary/15 to-transparent border-b border-white/5 p-6">
-          <DialogHeader>
-            <DialogTitle className="text-2xl font-semibold tracking-wide text-white font-display">
+          <div className="flex flex-col space-y-1.5">
+            <h2 className="text-2xl font-semibold tracking-wide text-white font-display">
               Cycle Library
-            </DialogTitle>
-            <DialogDescription className="text-white/50">
+            </h2>
+            <p className="text-sm text-white/50">
               Review, toggle, and manage every protocol layer.
-            </DialogDescription>
-          </DialogHeader>
+            </p>
+          </div>
           <div className="mt-4">
             <Button
               className="gap-2 bg-primary hover:bg-primary/90 text-primary-foreground"
@@ -180,7 +179,6 @@ export function CycleListDialog({
             )}
           </div>
         </ScrollArea>
-      </DialogContent>
-    </Dialog>
+    </ResponsiveDialog>
   );
 }

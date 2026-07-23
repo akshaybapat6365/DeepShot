@@ -10,14 +10,7 @@ import {
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { ResponsiveDialog } from "@/components/ui/ResponsiveDialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -242,8 +235,13 @@ export function ProtocolDialog({
     PROTOCOL_THEMES.find((t) => t.key === themeKey) ?? PROTOCOL_THEMES[0];
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl w-[95vw] max-h-[90vh] overflow-y-auto p-6 gap-0 border border-white/10 bg-[#0a0a0a]">
+    <ResponsiveDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      ariaLabel={mode === "edit" ? "Edit cycle" : "New cycle"}
+      contentClassName="max-w-4xl w-[95vw] max-h-[90vh] overflow-y-auto p-6 gap-0 border border-white/10 bg-card"
+      sheetBodyClassName="p-6 pt-2"
+    >
         {/* Header */}
         <div
           className="-mx-6 -mt-6 p-6 border-b border-white/5 sticky top-0 z-10"
@@ -251,14 +249,14 @@ export function ProtocolDialog({
             background: `linear-gradient(135deg, ${currentTheme.accentHex}20 0%, ${currentTheme.accentHex}10 100%)`,
           }}
         >
-          <DialogHeader>
-            <DialogTitle className="text-2xl font-semibold tracking-wide text-white pr-8">
+          <div className="flex flex-col space-y-1.5">
+            <h2 className="text-2xl font-semibold tracking-wide text-white pr-8">
               {mode === "edit" ? "Edit Cycle" : "New Cycle"}
-            </DialogTitle>
-            <DialogDescription className="text-white/50">
+            </h2>
+            <p className="text-sm text-white/50">
               Define the schedule, theme, and range for this protocol.
-            </DialogDescription>
-          </DialogHeader>
+            </p>
+          </div>
         </div>
 
         <div className="grid lg:grid-cols-2 gap-0 -mx-6">
@@ -473,7 +471,7 @@ export function ProtocolDialog({
             </div>
 
             {/* Action Buttons */}
-            <DialogFooter className="gap-3 pt-2">
+            <div className="gap-3 pt-2">
               <Button
                 type="button"
                 variant="outline"
@@ -493,7 +491,7 @@ export function ProtocolDialog({
                     ? "Update Cycle"
                     : "Create Cycle"}
               </Button>
-            </DialogFooter>
+            </div>
           </form>
 
           {/* Right Column - Schedule Calculator */}
@@ -618,7 +616,6 @@ export function ProtocolDialog({
             </div>
           </div>
         </div>
-      </DialogContent>
-    </Dialog>
+    </ResponsiveDialog>
   );
 }

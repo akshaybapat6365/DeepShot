@@ -9,6 +9,8 @@ import { getProtocolTheme } from "@/lib/protocolThemes";
 type CalendarCellProps = {
   date: Date;
   isCurrentMonth: boolean;
+  /** Force the minimal (phone-tier) cell rendering at every width. */
+  compact: boolean;
   today: Date;
   selectedDate: Date;
   activeProtocol: Protocol | null;
@@ -26,6 +28,7 @@ type CalendarCellProps = {
 export function CalendarCell({
   date,
   isCurrentMonth,
+  compact,
   today,
   selectedDate,
   activeProtocol,
@@ -101,6 +104,14 @@ export function CalendarCell({
           ? "border-white/10 bg-white/5 text-white/50"
           : "border-white/10 bg-white/5 text-white/70";
 
+  // Density tiers: phones (and compact mode) show number + dots + check only;
+  // sm+ adds pills and dose; lg+ adds the protocol name.
+  const pillTier = compact ? "hidden" : "hidden sm:inline-flex";
+  const doseTier = compact ? "hidden" : "hidden sm:block";
+  const nameTier = compact ? "hidden" : "hidden lg:block";
+  const barsTier = compact ? "hidden" : "hidden sm:flex";
+  const dotsTier = compact ? "flex" : "flex sm:hidden";
+
   return (
     <button
       key={key}
@@ -115,7 +126,7 @@ export function CalendarCell({
       aria-label={`${formatDate(date)}. ${statusLabel || "No injection scheduled"}${doseLabel ? `. Dose: ${doseLabel}` : ""}`}
       aria-pressed={isSelected}
       aria-current={isToday ? "date" : undefined}
-      className={`group relative flex flex-col p-2 text-left overflow-hidden calendar-day-epic ${focusTone} ${isCurrentMonth ? "" : "text-white/20 opacity-60"} ${hasActiveLayer ? `calendar-day-active ${primaryTheme.ring}` : ""} ${isSelected ? `ring-2 ${primaryTheme.ring} z-10 shadow-lg` : ""} ${isToday ? "bg-gradient-to-b from-primary/20 to-transparent border-primary/30" : ""}`}
+      className={`group relative flex flex-col min-h-14 sm:min-h-20 lg:min-h-0 p-1.5 sm:p-2 text-left overflow-hidden calendar-day-epic ${focusTone} ${isCurrentMonth ? "" : "text-white/20 opacity-60"} ${hasActiveLayer ? `calendar-day-active ${primaryTheme.ring}` : ""} ${isSelected ? `ring-2 ${primaryTheme.ring} z-10 shadow-lg` : ""} ${isToday ? "bg-gradient-to-b from-primary/20 to-transparent border-primary/30" : ""}`}
     >
       {hasActiveLayer && (
         <span
@@ -129,59 +140,89 @@ export function CalendarCell({
           {date.getDate()}
         </div>
         {isToday && (
-          <span className="px-1.5 py-0.5 rounded-full bg-primary/20 border border-primary/30 text-[9px] font-bold uppercase tracking-wider text-[#FDBA74]">
+          <span
+            className={`${pillTier} px-1.5 py-0.5 rounded-full bg-primary/20 border border-primary/30 text-[9px] font-bold uppercase tracking-wider text-[#FDBA74]`}
+          >
             Today
           </span>
         )}
         {!isToday && statusLabel && (
           <span
-            className={`px-1.5 py-0.5 rounded-full text-[9px] font-semibold uppercase tracking-wide ${statusTone}`}
+            className={`${pillTier} px-1.5 py-0.5 rounded-full text-[9px] font-semibold uppercase tracking-wide ${statusTone}`}
           >
             {statusLabel}
           </span>
         )}
       </div>
-      <div className="flex-1 flex flex-col justify-center gap-1 min-h-0 w-full py-1">
+      <div className="flex-1 flex flex-col justify-center gap-1 min-h-0 w-full sm:py-1">
         {doseLabel && (
           <p
-            className={`text-lg font-bold tracking-tight leading-tight ${primaryIsActive ? "text-white" : "text-white/95"} drop-shadow-sm`}
+            className={`${doseTier} text-sm lg:text-base font-semibold tracking-tight leading-tight ${primaryIsActive ? "text-white" : "text-white/95"} drop-shadow-sm`}
           >
             {doseLabel}
           </p>
         )}
         {primaryProtocolId && protocolLookup.get(primaryProtocolId)?.name && (
           <p
-            className={`text-[10px] uppercase tracking-widest font-semibold ${primaryTheme.accentText} truncate w-full`}
+            className={`${nameTier} text-[10px] uppercase tracking-widest font-semibold ${primaryTheme.accentText} truncate w-full`}
           >
             {protocolLookup.get(primaryProtocolId)?.name}
           </p>
         )}
       </div>
-      <div className="mt-auto w-full pt-2">
+      <div className="mt-auto w-full pt-1 sm:pt-2">
         {layerIds.length > 0 && (
-          <div className="flex items-center gap-1 w-full">
-            {orderedLayerIds.slice(0, 4).map((id, idx) => {
-              const theme = getProtocolTheme(protocolLookup.get(id)?.themeKey);
-              const opacity = getProtocolOpacity(id);
-              const isFirst = idx === 0;
-              return (
-                <span
-                  key={`${key}-${id}`}
-                  className={`flex-1 h-3 rounded-lg shot-indicator ${isFirst ? "ring-2 ring-white/40" : ""}`}
-                  style={{
-                    opacity,
-                    background: `linear-gradient(135deg, ${theme.accentHex} 0%, ${theme.accentHex}dd 100%)`,
-                    boxShadow: `0 2px 10px ${theme.accentHex}40`,
-                  }}
-                />
-              );
-            })}
-            {layerIds.length > 4 && (
-              <span className="text-[8px] font-medium text-white/60 ml-0.5 bg-black/40 px-1 rounded">
-                +{layerIds.length - 4}
-              </span>
-            )}
-          </div>
+          <>
+            {/* Phone tier: color dots */}
+            <div className={`${dotsTier} items-center gap-1`}>
+              {orderedLayerIds.slice(0, 3).map((id) => {
+                const theme = getProtocolTheme(
+                  protocolLookup.get(id)?.themeKey,
+                );
+                return (
+                  <span
+                    key={`${key}-dot-${id}`}
+                    className="size-1.5 rounded-full"
+                    style={{
+                      opacity: getProtocolOpacity(id),
+                      background: theme.accentHex,
+                    }}
+                  />
+                );
+              })}
+              {layerIds.length > 3 && (
+                <span className="text-[8px] font-medium text-white/60">
+                  +{layerIds.length - 3}
+                </span>
+              )}
+            </div>
+            {/* sm+ tier: layer bars */}
+            <div className={`${barsTier} items-center gap-1 w-full`}>
+              {orderedLayerIds.slice(0, 4).map((id, idx) => {
+                const theme = getProtocolTheme(
+                  protocolLookup.get(id)?.themeKey,
+                );
+                const opacity = getProtocolOpacity(id);
+                const isFirst = idx === 0;
+                return (
+                  <span
+                    key={`${key}-${id}`}
+                    className={`flex-1 h-2 lg:h-3 rounded-lg shot-indicator ${isFirst ? "ring-2 ring-white/40" : ""}`}
+                    style={{
+                      opacity,
+                      background: `linear-gradient(135deg, ${theme.accentHex} 0%, ${theme.accentHex}dd 100%)`,
+                      boxShadow: `0 2px 10px ${theme.accentHex}40`,
+                    }}
+                  />
+                );
+              })}
+              {layerIds.length > 4 && (
+                <span className="text-[8px] font-medium text-white/60 ml-0.5 bg-black/40 px-1 rounded">
+                  +{layerIds.length - 4}
+                </span>
+              )}
+            </div>
+          </>
         )}
       </div>
       {hasLogs && (

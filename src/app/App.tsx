@@ -9,7 +9,9 @@ import { MobileNav } from "@/components/layout/MobileNav";
 import { DashboardSkeleton } from "@/components/ui/LoadingSkeleton";
 import { CalendarScreen } from "@/features/calendar/CalendarScreen";
 import { DayDetailPanel } from "@/features/calendar/DayDetailPanel";
+import { DayDetailSheet } from "@/features/calendar/DayDetailSheet";
 import { useCalendarData } from "@/features/calendar/useCalendarData";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { ActiveCycleCard } from "@/features/cycles/ActiveCycleCard";
 import { CycleListDialog } from "@/features/cycles/CycleListDialog";
 import { LayerControls } from "@/features/cycles/LayerControls";
@@ -44,6 +46,11 @@ const LearnMorePage = lazy(() =>
 const OnboardingFlow = lazy(() =>
   import("@/features/onboarding/OnboardingFlow").then((m) => ({
     default: m.OnboardingFlow,
+  })),
+);
+const SettingsScreen = lazy(() =>
+  import("@/features/settings/SettingsScreen").then((m) => ({
+    default: m.SettingsScreen,
   })),
 );
 
@@ -84,8 +91,14 @@ function App() {
   const [cycleListOpen, setCycleListOpen] = useState(false);
   const [onboardingDismissed, setOnboardingDismissed] = useState(false);
   const [showLearnMore, setShowLearnMore] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
+  const [dayDetailOpen, setDayDetailOpen] = useState(false);
   const [monthDirection, setMonthDirection] = useState(1);
   const calendarRef = useRef<HTMLDivElement>(null);
+
+  // Below lg the day detail lives in a bottom sheet; the sidebar panel is
+  // desktop-only.
+  const isCompactViewport = useMediaQuery("(max-width: 1023px)");
 
   // Persisted user preferences (Firestore + localStorage via useSettings).
   const focusActive = settings.focusActiveCycle;
@@ -303,6 +316,9 @@ function App() {
     ) {
       setViewDate(startOfDay(new Date(date.getFullYear(), date.getMonth(), 1)));
     }
+    if (isCompactViewport) {
+      setDayDetailOpen(true);
+    }
   };
 
   const shiftMonth = (offset: number) => {
@@ -331,7 +347,8 @@ function App() {
     try {
       const dataUrl = await toJpeg(calendarRef.current, {
         quality: 0.95,
-        pixelRatio: 3,
+        // 3x rasterization is memory-heavy on phones.
+        pixelRatio: isCompactViewport ? 2 : 3,
         cacheBust: true,
         backgroundColor: "#0b0f14",
         filter: (node) => {
@@ -434,6 +451,7 @@ function App() {
           onLogInjection={() => handleOpenLogDialog()}
           onOpenCycleList={handleOpenCycleList}
           onOpenNewCycle={handleOpenNewCycle}
+          onOpenSettings={() => setShowSettings(true)}
           onLogin={handleLogin}
           onLogout={handleLogout}
         />
@@ -491,24 +509,27 @@ function App() {
                   onRestoreInjection={handleRestoreInjection}
                 />
 
-                <DayDetailPanel
-                  selectedDate={selectedDate}
-                  selectedKey={selectedKey}
-                  selectedStatus={selectedStatus}
-                  selectedDose={selectedDose}
-                  selectedScheduledProtocols={selectedScheduledProtocols}
-                  selectedLogs={selectedLogs}
-                  isSelectedPast={isSelectedPast}
-                  protocolLookup={protocolLookup}
-                  onEditLog={handleOpenLogDialog}
-                  onTrashLog={handleTrashInjection}
-                />
+                <div className="hidden lg:block">
+                  <DayDetailPanel
+                    selectedDate={selectedDate}
+                    selectedKey={selectedKey}
+                    selectedStatus={selectedStatus}
+                    selectedDose={selectedDose}
+                    selectedScheduledProtocols={selectedScheduledProtocols}
+                    selectedLogs={selectedLogs}
+                    isSelectedPast={isSelectedPast}
+                    protocolLookup={protocolLookup}
+                    onEditLog={handleOpenLogDialog}
+                    onTrashLog={handleTrashInjection}
+                  />
+                </div>
               </section>
 
               <CalendarScreen
                 calendarRef={calendarRef}
                 viewDate={viewDate}
                 monthDirection={monthDirection}
+                compactCells={settings.calendarDensity === "compact"}
                 monthGrid={monthGrid}
                 monthStats={monthStats}
                 today={today}
@@ -534,10 +555,57 @@ function App() {
           )}
         </main>
 
-        <MobileNav
-          onLogClick={() => handleOpenLogDialog()}
-          onCyclesClick={handleOpenCycleList}
-        />
+        {user && (
+          <MobileNav
+            onTodayClick={() => {
+              setShowSettings(false);
+              jumpToToday();
+            }}
+            onLogClick={() => handleOpenLogDialog()}
+            onCyclesClick={handleOpenCycleList}
+            onSettingsClick={() => setShowSettings(true)}
+            canLog={!!activeProtocol}
+          />
+        )}
+
+        {user && isCompactViewport && (
+          <DayDetailSheet
+            open={dayDetailOpen}
+            onOpenChange={setDayDetailOpen}
+            selectedDate={selectedDate}
+            selectedKey={selectedKey}
+            selectedStatus={selectedStatus}
+            selectedDose={selectedDose}
+            selectedScheduledProtocols={selectedScheduledProtocols}
+            selectedLogs={selectedLogs}
+            isSelectedPast={isSelectedPast}
+            protocolLookup={protocolLookup}
+            canLog={!!activeProtocol}
+            onEditLog={(log) => {
+              setDayDetailOpen(false);
+              handleOpenLogDialog(log);
+            }}
+            onTrashLog={handleTrashInjection}
+            onLogForDay={() => {
+              setDayDetailOpen(false);
+              handleOpenLogDialog();
+            }}
+          />
+        )}
+
+        {user && showSettings && (
+          <Suspense fallback={null}>
+            <SettingsScreen
+              user={user}
+              onBack={() => setShowSettings(false)}
+              onExportCalendar={handleExportCalendar}
+              onSignOut={() => {
+                setShowSettings(false);
+                handleLogout();
+              }}
+            />
+          </Suspense>
+        )}
 
         <CycleListDialog
           open={cycleListOpen}
