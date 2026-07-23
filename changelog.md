@@ -54,6 +54,12 @@
 - Data export: full JSON backup + RFC-4180 CSVs (injections with protocol names, cycles with computed mg/injection) via new tested `lib/export.ts`; calendar JPEG export also lives here.
 - Trash manager: restore or permanently delete trashed cycles/injections with two-tap confirm; deleting a cycle also batch-deletes its logs (chunked ≤500). Closes the long-open "profile settings UI" and "export history" tasks.
 
+## 2026-07-23 — v2 Phase 7: installable PWA
+- vite-plugin-pwa with autoUpdate service worker: full app shell + fonts precached (40 entries), offline cold-start works with the Firestore persistent cache from Phase 2.
+- `navigateFallbackDenylist` for `/__/**` so the service worker never swallows Firebase's `/__/auth/*` sign-in handler.
+- Manifest (standalone, OLED theme) + generated icon set: 192/512, maskable 512, apple-touch-icon 180 — "Add to Home Screen" now installs a real app icon instead of a screenshot tile.
+- iOS meta tags (black-translucent status bar); firebase.json serves the manifest with revalidation + correct content type.
+
 ## 2026-01-19
 - Rebuilt the left column to house active-cycle metrics and removed the header stat strip to reclaim calendar height.
 - Added focus-active toggle plus a horizontal cycle chip row; inactive cycles dim but remain visible.
