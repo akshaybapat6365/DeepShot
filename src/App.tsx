@@ -43,6 +43,21 @@ import {
   trashProtocol,
 } from "@/lib/firestore";
 import { getProtocolTheme } from "@/lib/protocolThemes";
+import {
+  DAY_MS,
+  addDays,
+  buildMonthGrid,
+  dateKey,
+  generateScheduleInRange,
+  isSameDay,
+  startOfDay,
+} from "@/lib/schedule";
+import {
+  formatDate,
+  formatExportDate,
+  formatMonth,
+  formatNumber,
+} from "@/lib/format";
 import { SkipLink } from "@/components/ui/SkipLink";
 import { MobileNav } from "@/components/layout/MobileNav";
 import { MetricCard } from "@/components/metrics/MetricCard";
@@ -53,111 +68,6 @@ import { OnboardingFlow } from "@/components/onboarding/OnboardingFlow";
 import { OrganicShapes } from "@/components/organic-shapes";
 import { PageTransition } from "@/components/page-transition";
 import { LearnMorePage } from "@/components/learn-more-page";
-
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-const startOfDay = (date: Date) =>
-  new Date(date.getFullYear(), date.getMonth(), date.getDate());
-
-const addDays = (date: Date, days: number) => {
-  const next = new Date(date);
-  next.setDate(next.getDate() + days);
-  return next;
-};
-
-const isSameDay = (a: Date, b: Date) =>
-  a.getFullYear() === b.getFullYear() &&
-  a.getMonth() === b.getMonth() &&
-  a.getDate() === b.getDate();
-
-const dateKey = (date: Date) => startOfDay(date).getTime();
-
-const formatDate = (date: Date) =>
-  date.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-
-const formatMonth = (date: Date) =>
-  date.toLocaleDateString("en-US", {
-    month: "long",
-    year: "numeric",
-  });
-
-const formatExportDate = (date: Date) => {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-};
-
-const formatNumber = (value: number) =>
-  Number.isFinite(value)
-    ? Number.isInteger(value)
-      ? value.toString()
-      : value.toFixed(1)
-    : "--";
-
-const alignToRangeStart = (start: Date, interval: number, rangeStart: Date) => {
-  if (rangeStart <= start) return start;
-  const diffDays = Math.floor(
-    (startOfDay(rangeStart).getTime() - start.getTime()) / DAY_MS,
-  );
-  const remainder = diffDays % interval;
-  const offset = remainder === 0 ? 0 : interval - remainder;
-  return addDays(start, diffDays + offset);
-};
-
-const generateScheduleInRange = (
-  startDate: Date,
-  intervalDays: number,
-  rangeStart: Date,
-  rangeEnd: Date,
-  endLimit?: Date | null,
-) => {
-  if (intervalDays <= 0) return [];
-
-  const safeStart = startOfDay(startDate);
-  const safeRangeStart = startOfDay(rangeStart);
-  const safeRangeEnd = startOfDay(rangeEnd);
-  const safeEnd = endLimit ? startOfDay(endLimit) : safeRangeEnd;
-
-  // Allow past cycles to show in calendar view even if ended
-  const effectiveEnd = safeEnd < safeRangeStart ? safeRangeEnd : safeEnd;
-  if (effectiveEnd < safeRangeStart) return [];
-
-  let current = alignToRangeStart(safeStart, intervalDays, safeRangeStart);
-  if (current < safeStart) current = safeStart;
-
-  const dates: Date[] = [];
-  while (current <= safeRangeEnd && current <= effectiveEnd) {
-    dates.push(current);
-    current = addDays(current, intervalDays);
-  }
-
-  return dates;
-};
-
-const buildMonthGrid = (baseDate: Date) => {
-  const firstDay = new Date(baseDate.getFullYear(), baseDate.getMonth(), 1);
-  const startWeekday = firstDay.getDay();
-  const gridStart = addDays(firstDay, -startWeekday);
-
-  const grid = Array.from({ length: 42 }, (_, index) => {
-    const date = addDays(gridStart, index);
-    return {
-      date,
-      isCurrentMonth: date.getMonth() === baseDate.getMonth(),
-    };
-  });
-
-  return {
-    grid,
-    rangeStart: grid[0].date,
-    rangeEnd: grid[grid.length - 1].date,
-  };
-};
 
 const formatAuthError = (error: unknown) => {
   if (!error || typeof error !== "object") {
@@ -218,18 +128,7 @@ function App() {
     ensureUserDocument(user).catch(() => {
       toast.error("Could not initialize your profile.");
     });
-
-    // Check if user has seen onboarding - check immediately to prevent flash
-    const hasSeenOnboarding = localStorage.getItem(
-      "deepshot-onboarding-complete",
-    );
-    const hasExistingData = protocols.length > 0 || injections.length > 0;
-
-    // Only show if: never seen AND no data AND not in middle of session
-    if (!hasSeenOnboarding && !hasExistingData && !user) {
-      setShowOnboarding(true);
-    }
-  }, [user, protocols.length, injections.length]);
+  }, [user]);
 
   useEffect(() => {
     if (!authError) return;

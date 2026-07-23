@@ -5,6 +5,16 @@
 - Use date-stamped headings in YYYY-MM-DD format.
 - Keep entries short and link to related tasks when relevant.
 
+## 2026-07-23 — v2 Phase 1: hygiene, tests, CI
+- Untracked `.env` from git (config now lives in `.env.local`; added `.env.example` template).
+- Deleted ~1,000 lines of dead code: `App.tsx.backup`, particle-field (three.js), custom-cursor, bento-grid, unused ui primitives (neumorphic-button, glass-card, badge, select, tabs, separator, calendar), dead ScheduleCalculator component, `lib/{designSystem,colors,animations}.ts`, `useReducedMotion`, scaffold SVGs.
+- Removed 11 unused dependencies: three, @react-three/fiber, @types/three, next-themes, react-day-picker, @radix-ui/react-{select,tabs,separator}, canvas-confetti (+types), @use-gesture/react.
+- Extracted pure schedule/date math to `src/lib/schedule.ts` and formatting to `src/lib/format.ts`, with a vitest suite locking behavior (18 tests).
+- **Fixed E3.5D scheduling bug**: `setDate()` truncates fractions, so twice-weekly protocols were silently scheduled every 3 days (drifting off Mon/Thu and disagreeing with the mg/week math). Fractional intervals now alternate 3/4 days correctly.
+- Fixed `useMediaQuery` to use `useSyncExternalStore` (removes setState-in-effect lint error; correct first-render value).
+- Removed the unreachable onboarding trigger (dead code — condition required `!user` inside a signed-in-only effect); correct re-trigger logic lands in Phase 2.
+- Added vitest + testing-library tooling and a GitHub Actions CI workflow (lint, test, build on PRs and main).
+
 ## 2026-01-19
 - Rebuilt the left column to house active-cycle metrics and removed the header stat strip to reclaim calendar height.
 - Added focus-active toggle plus a horizontal cycle chip row; inactive cycles dim but remain visible.
