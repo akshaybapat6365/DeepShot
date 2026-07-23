@@ -72,6 +72,10 @@
 ## 2026-07-23 — v2 fix: graceful boot when Firebase config is missing
 - Builds without `VITE_FIREBASE_*` env vars (e.g. third-party previews that relied on the previously-committed `.env`) used to throw `auth/invalid-api-key` at module load and render a blank black page. The app now boots through a guarded dynamic import and shows a clear "configuration missing" screen naming the absent variables, with a link to the official app.
 
+## 2026-07-23 — v2 merged + build config for git-based deploys
+- v2 merged to main (PR #1).
+- Committed `.env.production` (public Firebase web-client config) so git-based builds — Vercel previews/production, CI — work without per-platform env setup. `.env.local` remains untracked for local overrides.
+
 ## 2026-01-19
 - Rebuilt the left column to house active-cycle metrics and removed the header stat strip to reclaim calendar height.
 - Added focus-active toggle plus a horizontal cycle chip row; inactive cycles dim but remain visible.

@@ -68,15 +68,12 @@ npm run build      # tsc + production build (+ service worker)
 ```
 
 ## Environment variables
-Create a `.env.local` (never commit `.env`):
-```
-VITE_FIREBASE_API_KEY=
-VITE_FIREBASE_AUTH_DOMAIN=deepshot.web.app
-VITE_FIREBASE_PROJECT_ID=
-VITE_FIREBASE_STORAGE_BUCKET=
-VITE_FIREBASE_MESSAGING_SENDER_ID=
-VITE_FIREBASE_APP_ID=
-```
+Production builds read the committed `.env.production` — Firebase *web
+client* config is public by design (it ships inside every JS bundle;
+security is Firestore rules + Auth, not these IDs), and committing it lets
+Vercel/CI builds work with zero platform setup. For a fork, replace those
+values with your own project's config (template in `.env.example`). Use an
+untracked `.env.local` for local development overrides; never commit `.env`.
 
 ## Firebase setup
 - Create a Firebase project and a Web App to obtain config values.
